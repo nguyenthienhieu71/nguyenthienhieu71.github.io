@@ -7,7 +7,7 @@ import { PRESENCE } from './presence.js';
 import { SINGULAR } from './singular.js';
 import { OUTWARD, THROWER, portrait } from './thrower.js';
 
-const NAMES = ['uRes', 'uT', 'uP', 'uA', 'uC', 'uZoom', 'uM', 'uMass', 'uWave', 'uGulp', 'uIris', 'uMouth', 'uCut', 'uPair', 'uAge', 'uE', 'uTorch', 'uGw', 'uSeed', 'uR', 'uV', 'uPos', 'uEye', 'uAct', 'uHit', 'uPeek', 'uQ', 'uShow', 'uFx', 'uBub', 'uN', 'uCrack', 'uFig', 'uTex', 'uPx', 'uB1', 'uB2', 'uB3', 'uF', 'uVel', 'uWarp', 'uTint', 'uB', 'uDot'];
+const NAMES = ['uRes', 'uT', 'uP', 'uA', 'uC', 'uZoom', 'uM', 'uMass', 'uWave', 'uGulp', 'uIris', 'uMouth', 'uCut', 'uPair', 'uAge', 'uE', 'uTorch', 'uGw', 'uSeed', 'uR', 'uV', 'uPos', 'uEye', 'uAct', 'uHit', 'uPeek', 'uQ', 'uShow', 'uFx', 'uBub', 'uN', 'uCrack', 'uFig', 'uInk', 'uTex', 'uPx', 'uB1', 'uB2', 'uB3', 'uF', 'uVel', 'uWarp', 'uTint', 'uB', 'uDot'];
 
 export function createSpace(canvas) {
   const opt = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' };
@@ -15,7 +15,7 @@ export function createSpace(canvas) {
   if (!gl) return null;
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const deep = two && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
-  let scenes = [], bright, blur, streak, lens, sparks, quanta, cast, folk, sitter, chances = [], tri, seeds, seats, count = 0, named = false;
+  let scenes = [], bright, blur, streak, lens, sparks, quanta, cast, folk, sitter, seal, word, wordT, chances = [], tri, seeds, seats, count = 0, named = false;
 
   function shader(type, text) {
     const s = gl.createShader(type);
@@ -72,6 +72,16 @@ export function createSpace(canvas) {
   // the six worlds are only built once the page is up: nobody can reach them in the first second
   const LATER = [...WORLDS, THROWER, '#define CRACKS\n' + DICE, '#define BURST\n' + DICE, OUTWARD, SINGULAR, PRESENCE];
   const world = (i) => (scenes[i] ||= i < 6 ? null : begin(VERT, LATER[i - 6]));
+  // the letters that come out of the die
+  function engrave() {
+    if (seal || !word || !count) return;
+    wordT = gl.createTexture(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, wordT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, word.pic);
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+    gl.activeTexture(gl.TEXTURE0);
+    seal = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, seal); gl.bufferData(gl.ARRAY_BUFFER, word.seats(count), gl.STATIC_DRAW);
+  }
   // the drawing the giant is made after
   function pose() {
     if (folk || !sitter || !count) return;
@@ -117,7 +127,7 @@ export function createSpace(canvas) {
     gl.enableVertexAttribArray(0);
     scenes = [BLACKHOLE, WORMHOLE, NEUTRON, BIGBANG, FIRSTLIGHT, DICE].map((f) => begin(VERT, f));
     [bright, blur, streak, lens] = [BRIGHT, BLUR, STREAK, LENS].map((f) => begin(COPY, f));
-    sparks = begin(SPARK_V, SPARK_F); quanta = begin(QUANTA_V, SPARK_F); cast = folk = null; chances = [];
+    sparks = begin(SPARK_V, SPARK_F); quanta = begin(QUANTA_V, SPARK_F); cast = folk = seal = null; chances = [];
     count = 0;
   }
   setup();
@@ -155,6 +165,7 @@ export function createSpace(canvas) {
       return true;
     },
     has: (i) => { const g = scenes[i]; return !!g && (usable(g) || !!g.bad); },
+    ink(w) { if (seal) { gl.deleteBuffer(seal); gl.deleteTexture(wordT); seal = null; } word = w; engrave(); },
     sit(img) { sitter = img; pose(); },
     // four lists of places a particle might be, worked out one at a time while nothing else is happening
     deal() {
@@ -196,6 +207,7 @@ export function createSpace(canvas) {
         if (g.at.uAge) gl.uniform1f(g.at.uAge, s.age || 0);
         if (g.at.uSeed) gl.uniform2fv(g.at.uSeed, s.seed);
         if (g.at.uFig) { pose(); flat(); gl.useProgram(g.p); gl.uniform1i(g.at.uFig, 4); }
+        if (g.at.uInk) { engrave(); flat(); gl.useProgram(g.p); gl.uniform1i(g.at.uInk, 5); }
         if (l.fx) { gl.uniform4fv(g.at.uFx, l.fx); if (g.at.uBub) gl.uniform4fv(g.at.uBub, l.bub); }
         if (l.die) { const d = l.die; gl.uniformMatrix3fv(g.at.uR, false, d.R); gl.uniformMatrix3fv(g.at.uV, false, d.V); gl.uniform3fv(g.at.uPos, d.pos); gl.uniform3fv(g.at.uEye, d.eye); gl.uniform4fv(g.at.uAct, d.act); gl.uniform3fv(g.at.uHit, d.hit); gl.uniform1f(g.at.uPeek, d.peek); gl.uniform2fv(g.at.uCrack, d.crack); }
         // never work out a pixel that the next scene is about to paint over
@@ -238,7 +250,7 @@ export function createSpace(canvas) {
         const g = cast, k = s.cast;
         gl.useProgram(g.p); gl.blendFunc(gl.ONE, gl.ONE);
         gl.bindBuffer(gl.ARRAY_BUFFER, seeds); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-        gl.enableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, k.n > 6 && k.n < 9 ? folk : chances[4]); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, k.n === 9 && seal ? seal : k.n > 6 && k.n < 9 ? folk : chances[4]); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
         gl.uniform2f(g.at.uRes, W, H); gl.uniform2f(g.at.uC, k.c[0], k.c[1]); gl.uniform2f(g.at.uM, s.m[0], s.m[1]); gl.uniform1f(g.at.uT, s.t); gl.uniform1f(g.at.uP, k.p); gl.uniform1f(g.at.uN, k.n);
         gl.uniform1f(g.at.uZoom, k.zoom); gl.uniform1f(g.at.uDot, Math.min(W, H) / 620); gl.uniform4fv(g.at.uFx, k.fx);
         gl.drawArrays(gl.POINTS, 0, count);

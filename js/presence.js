@@ -4,6 +4,7 @@
 import { TOOLS, AXES } from './worlds.js';
 
 export const PRESENCE = TOOLS + AXES + `
+uniform sampler2D uInk;   // the letters, and how near one is
 vec3 K[12];float W[12];float F[12];float NN;
 vec3 film(float t){return .5+.5*cos(6.2831*(t*vec3(1.,1.12,1.28)+vec3(.02,.20,.42)));}   // a soap bubble's colours
 /* the light it stands in, and the clouds under it */
@@ -24,6 +25,20 @@ vec3 heaven(vec3 ro,vec3 rd,vec2 sc,float D){
   }
   return c;
 }
+vec2 ink(vec2 q){vec2 a=abs(q)/uFx.zw;return a.x<.995&&a.y<.995?texture2D(uInk,vec2(.5+.5*q.x/uFx.z,.5-.5*q.y/uFx.w)).rg*smoothstep(.995,.90,a.x)*smoothstep(.995,.80,a.y):vec2(0);}
+/* the same words again and again, each time one step further along a direction you cannot point in */
+vec3 said(vec2 f,float w){
+  vec3 c=vec3(0);vec2 o=f-vec2(0.,uFx.y);float deep=smoothstep(.10,.55,w),gone=smoothstep(.90,1.,w);
+  for(int i=0;i<16;i++){
+    float z=fract(float(i)/16.-uT*.035-gone*1.5),s=exp((1.75-z*4.2)*deep)*(1.+gone*2.),a=(z-.42)*(1.5+1.1*sin(uT*.13)+uM.x*2.)*deep;
+    vec2 q=o+(z-.42)*deep*vec2(.10*sin(uT*.31)+uM.x*.25,.08*cos(uT*.23)+uM.y*.25);q*=rot(a);q/=s;
+    q+=.012*z*sin(q.yx*(14.+z*20.)+uT)*deep;
+    vec2 t=ink(q);float line=smoothstep(.05,.5,t.r)*smoothstep(1.,.5,t.r),show=smoothstep(.02,.16,z)*smoothstep(1.,.62,z);
+    c+=film(z*1.3+q.x*.35+uT*.03)*(line*.95+t.r*.16+t.g*t.g*.05)*show*(1.-z*.45);
+  }
+  float calm=smoothstep(uFx.w-.12,uFx.w-.04,o.y)*smoothstep(uFx.w+.42,uFx.w+.26,o.y)*smoothstep(.72,.42,abs(o.x));   // quiet behind the sentence
+  return c*smoothstep(.08,.30,w)*(1.-gone)*(1.-.78*calm);
+}
 /* how high the lattice is here, and which way is up */
 vec4 lattice(vec3 p){
   float v=0.;vec3 g=vec3(0);
@@ -32,7 +47,8 @@ vec4 lattice(vec3 p){
 }
 void main(){
   vec2 sc=(bend(frame())-uC)/uZoom;float l1=length(sc);
-  NN=dims(uP);
+  NN=dims(uP);float w=uFx.x,rv=smoothstep(.05,.38,w)*(1.-smoothstep(.90,1.,w));vec2 fz=bend(frame());
+  if(w>0.){NN=mix(NN,4.,rv);vec2 gz=vec2(ink(fz-vec2(-.012,uFx.y)).g-ink(fz-vec2(.012,uFx.y)).g,ink(fz-vec2(0.,uFx.y-.012)).g-ink(fz-vec2(0.,uFx.y+.012)).g);sc-=gz*.22*rv;}   // space leans toward what is written
   for(int j=0;j<12;j++){
     float k=float(j);W[j]=clamp(NN-k,0.,1.);K[j]=axis(k,NN,uT,uM.x)*sqrt(NN)*mix(1.65,2.45,on(.22,.60));
     F[j]=uT*(.16+.045*mod(k*5.,7.))*(mod(k,2.)*2.-1.)+k*1.7+uM.y*sin(k*2.1)*1.6+uP*9.*sin(k*1.3+.4);   // moving through the directions you do not have
@@ -43,7 +59,7 @@ void main(){
   float ground=rd.y<-.004?(-2.55-ro.y)/rd.y:1e3;ground=mix(ground,1e3,on(.27,.40));
   rd.xy*=rot(in_*(uT*.045+uP*2.4));rd.xz*=rot(in_*(.5*sin(uT*.07)+uM.x*.3));
   // it has no surface of its own: the place where there is more room than there should be
-  float B=mix(mix(.5,1.75,on(.0,.22)),9.,in_);B=mix(B,.0,out_);
+  float B=mix(mix(.5,1.75,on(.0,.22)),9.,in_);B=mix(B,.0,out_);B=max(B,rv*8.);
   float b=dot(ro,rd),h=b*b-dot(ro,ro)+(B+.6)*(B+.6),left=1.;vec3 s=vec3(0);
   if(h>0.&&B>.01){
     h=sqrt(h);float t=max(-b-h,.10),end=min(min(-b+h,ground),t+mix(5.2,6.6,in_)),st=(end-t)/62.,t0=t;
@@ -67,6 +83,7 @@ void main(){
     }
   }
   c=c*left+s;
+  if(w>0.){float near=ink(fz-vec2(0.,uFx.y)).g;c*=mix(1.,.40,rv)*(1.-.72*near*rv);c+=said(fz,w)*(1.-.80*smoothstep(.0,.6,near)*smoothstep(.2,.4,w));}
   c+=vec3(1.,.72,.42)*.010/(l1*l1+.05)*(1.-in_*.6);                                       // a centre, everywhere you look for one
   float lum=on(.885,.985),front=lum*2.1-l1*(1.+.10*(vn(sc/(l1+1e-3)*6.+uT*.1)-.5));       // let there be
   c+=vec3(1.,.66,.34)*exp(-abs(min(front,0.))*5.)*lum*.8;c=mix(c,mix(vec3(1.5,.98,.52),vec3(1.7,1.55,1.30),smoothstep(0.,.7,front)),smoothstep(-.02,.16,front));

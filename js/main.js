@@ -8,6 +8,7 @@ import { createMusic } from './music.js';
 import { createLast } from './last.js';
 import { createDie } from './dice.js';
 import { SLIT } from './quanta.js';
+import { inscribe } from './reveal.js';
 import { createFate, FACES } from './fate.js';
 import EN from './en.js';
 
@@ -43,6 +44,7 @@ const VI = {
   'f7.g.h': "Từ đây, điểm kì dị là tương lai.", 'f7.g.p': "Nó không còn là một nơi để tránh, mà là một thời khắc sắp tới. Đầu ngón tay rơi nhanh hơn vai, nên bạn bị kéo thành sợi.",
   'f7.h.h': "Không gian mất nhịp.", 'f7.h.p': "Theo Belinski, Khalatnikov và Lifshitz, càng gần điểm kì dị, không gian càng bị kéo dài rồi ép lại theo những hướng thay đổi hỗn loạn.",
   'f7.i.h': "Mọi lúc của bạn, cùng một lúc.", 'f7.i.p': "Phương trình của Einstein dừng lại ở đây. Từ chỗ này trở đi không ai biết có gì, nên mình đành tưởng tượng.",
+  'reveal.done': 'Đã chép', 'reveal.copy': 'Chép email',
   'dice.wait': 'Khi nó còn trên không, cả sáu mặt đều đúng.', 'dice.got': 'Ra mặt {n}: {name}. Rơi vào trong để xem chuyện gì xảy ra.', 'dice.force': 'Bắt nó ra mặt {n}: {name}',
   'f1.n': "Con quỷ của Laplace",
   'f1.a.h': "Có một con quỷ biết hết mọi thứ.", 'f1.a.p': "Năm 1814, Laplace hình dung một trí tuệ biết vị trí và chuyển động của từng hạt trong vũ trụ. Với nó, không có gì là bất ngờ.",
@@ -121,11 +123,13 @@ const lerp2 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
 const starC = () => (small() ? { c: [.1, .5], zoom: .8 } : { c: [Math.min(.5, vw / vh * .24), .02], zoom: 1 });
 const px = ({ c, zoom }) => { const m = Math.min(vw, vh); return { x: vw / 2 + c[0] * m, y: vh / 2 - c[1] * m, zoom }; };
 // the ending pauses at one moment, just after the blast, while the first light and the web have their turn
-const HOLD = .25, SPAN = 1780, OWN = 680, MEET = 700, PAUSE = SPAN - OWN;
+const HOLD = .25, SPAN = 2280, OWN = 680, MEET = 700, TELL = 500, SEAL = .87 * MEET, PAUSE = SPAN - OWN;
 const endP = (y) => clamp((y - at.bang + vh * .05) / Math.max(1, at.end - at.bang - vh * .1)) * SPAN;
 const bangP = (y) => { const u = endP(y), h = HOLD * OWN; return u < h ? u / OWN : u < h + PAUSE ? HOLD : (u - PAUSE) / OWN; };
 // first whoever is there, then the light
-const godP = (y) => clamp((endP(y) - HOLD * OWN) / MEET), eraP = (y) => clamp((endP(y) - HOLD * OWN - MEET) / (PAUSE - MEET));
+// (it waits, with the die in its hand, while what was in the die is shown)
+const metP = (y) => endP(y) - HOLD * OWN, tellP = (y) => clamp((metP(y) - SEAL) / TELL);
+const godP = (y) => { const u = metP(y); return clamp((u < SEAL ? u : Math.max(SEAL, u - TELL)) / MEET); }, eraP = (y) => clamp((metP(y) - MEET - TELL) / (PAUSE - MEET - TELL));
 // the blast is in the middle of everything; once it is only a galaxy, it moves aside for the words
 function bangC(b) {
   const rest = small() ? { c: [0, .24], zoom: .8 } : { c: [-Math.min(.5, vw / vh * .24), .04], zoom: 1 }, k = smooth((b - .73) / .14);
@@ -177,6 +181,7 @@ function dieShot(d, a, L, S) {
   S.quanta = { c, zoom, die: v, q: [cube, orbital, slits, n], show: a * span(d, .225, .275) * (1 - span(d, .755, .80)) };
   S.focus = c; S.dice = { c, zoom };
 }
+let inkAt = [0, 1, 1], inkFor = '';
 const e0 = eraP;
 function shot(y) {
   const L = [], w0 = at.work - vh, s0 = at.stack - vh * .95, b0 = at.dice - vh * .6, b1 = at.bang - vh * .22;
@@ -208,7 +213,7 @@ function shot(y) {
     if (under > 0) L.push({ i: 3, p: b < .3 ? b / .3 * .5 : .5 + clamp((b - .3) / .25) * .5, a: aB * under * (1 - word * .62), ...S.bang });
     if (meet > 0 && u > 0 && e < .1) {
       const g = S.god = { u, a: meet, c: [0, small() ? .10 : .05], zoom: small() ? .62 : 1 };
-      L.push({ i: 17, p: u, a: aB * meet, c: g.c, zoom: g.zoom }); if (u < 1) S.cast = { n: 9, p: u, c: g.c, zoom: g.zoom, fx: [0, 0, 0, 0] };
+      L.push({ i: 17, p: u, a: aB * meet, c: g.c, zoom: g.zoom, fx: [tellP(y), ...inkAt] }); if (u < 1) S.cast = { n: 9, p: u, c: g.c, zoom: g.zoom, fx: [tellP(y), ...inkAt] };
     }
     if (first > 0) L.push({ i: 4, p: e, a: first, ...S.bang });
     S.focus = S.bang.c; S.tint = 0;
@@ -320,7 +325,8 @@ function page(y, dt) {
   }
   if (y > at.bang - vh) {
     const e = eraP(y), show = (el, a, z) => { const k = smooth((e - a) / .06) * (1 - smooth((e - z) / .05)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); };
-    show(era1, .14, .42); const g = godP(y), nd = mix(3 + 9 * clamp((g - .03) / .57), 3, smooth((g - .68) / .11)), nt = `N = ${Math.round(nd)}`; if (dimsAt.textContent !== nt) dimsAt.textContent = nt; put(dimsAt.style, 'opacity', (span(g, .05, .08) * (1 - span(g, .87, .90))).toFixed(3)); GOD.forEach((el, i) => { const [a, z] = [[.07, .30], [.38, .62], [.74, .87]][i], k = span(g, a, a + .035) * (1 - span(g, z, z + .035)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); }); show(era2, .62, .95);
+    show(era1, .14, .42); const g = godP(y), w = tellP(y), open = w > .06 && w < .97; write(g); reveal.style.setProperty('--said', (span(w, .25, .34) * (1 - span(w, .93, .985))).toFixed(3)); { const k = span(w, .04, .12) * (1 - span(w, .93, .985)); put(reveal.style, 'opacity', k.toFixed(3)); put(reveal.style, 'visibility', k > .02 ? 'visible' : 'hidden'); }
+    const nd = open ? 4 : mix(3 + 9 * clamp((g - .03) / .57), 3, smooth((g - .68) / .11)), nt = `N = ${Math.round(nd)}`; if (dimsAt.textContent !== nt) dimsAt.textContent = nt; put(dimsAt.style, 'opacity', (span(g, .05, .08) * (1 - span(g, .87, .90))).toFixed(3)); GOD.forEach((el, i) => { const [a, z] = [[.07, .30], [.38, .62], [.745, .83]][i], k = span(g, a, a + .035) * (1 - span(g, z, z + .035)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); }); show(era2, .62, .95);
     const b = bangP(y), d = smooth((b - .85) / .06);
     bang.style.setProperty('--hush', (smooth((b - .008) / .02) * (1 - smooth((b - .088) / .01))).toFixed(3));
     bang.style.setProperty('--dawn', d.toFixed(3));
@@ -411,6 +417,14 @@ function say() {
   tell();
 }
 again.onclick = () => toss();
+const reveal = $('#reveal'), said = $$('#reveal>a'), copy = $('#copy');
+// the letters are cut once, shortly before they are needed, and again if the page changes shape
+function write(g) {
+  const key = `${vw}x${vh}${root.lang}`;
+  if (g < .5 || g >= 1 || key === inkFor || !space || document.fonts?.status === 'loading') return;
+  inkFor = key; const r = inscribe(said, vw, vh); if (r) { inkAt = r.at; space.ink(r); }
+}
+copy.onclick = () => navigator.clipboard?.writeText(said[0].textContent.trim()).then(() => { copy.textContent = t('reveal.done'); setTimeout(() => { copy.textContent = t('reveal.copy'); }, 1800); }, () => {});
 const GOD = $$('.god'), dimsAt = $('#dims'), mergePin = $('.merge .pin'), chirp = $('#chirp'), era1 = $('#era1'), era2 = $('#era2'), grow = $('#grow');
 { // what a detector on the ground would draw
   let d = '';

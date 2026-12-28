@@ -524,7 +524,16 @@ vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
       g+=vec2(cos(h.x*6.2831),sin(h.x*6.2831))*.17*sqrt(h.y);vec3 u=f<1.5?vec3(g.x,1.,g.y):f<2.5?vec3(1.,g):f<3.5?vec3(g,1.):f<4.5?vec3(g,-1.):f<5.5?vec3(-1.,g):vec3(g.x,-1.,g.y);
       q=a0*u.x+a1*u.y+a2*u.z;}
     q*=.33;q.xy*=rot(uT*.30);q.yz*=rot(uT*.23+.6);P=mix(P,q,d);eye=mix(eye,2.5,d);show*=1.-on(.95,.99);
-    c=mix(c,mix(vec3(.62,.66,1.),vec3(1.,.70,.36),pipy)*(.15+run*.7),d);P+=go*go*ball(aR.xy)*5.*(.2+aR.z);
+    c=mix(c,mix(vec3(.62,.66,1.),vec3(1.,.70,.36),pipy)*(.15+run*.7),d);
+    // and what was shut up in it, seen from a direction that has no lid
+    if(uFx.x>0.){
+      float k=clamp(uFx.x*4.6-.25-aX.z*.45-aR.w*.35,0.,1.);k=k*k*(3.-2.*k);vec3 L=vec3((aX.xy-uC)/uZoom/1.5*2.5,0.);L.xy+=.0035*vec2(sin(uT*1.7+aR.x*40.),cos(uT*1.4+aR.y*40.));
+      float way=sin(k*3.1416);vec3 o=ball(aR.xy)*(.5+aR.z);o.xy*=rot(k*5.+uT*.2);
+      P=mix(P,L,k)+o*way*.75;float glint=pow(.5+.5*sin(aX.z*9.-uT*1.6+aR.w*.8),16.);
+      vec3 lit=mix(vec3(1.,.70,.36),pal(aX.z*.7+uT*.04),.35)*(.10+glint*.55+big*.7);c=mix(c,lit,k)+c*way*1.2;
+      float loose=step(.80,aR.w)*k;P+=loose*vec3(.05*sin(uT*.6+aR.x*30.),.10*fract(aR.z+uT*.12*(.4+aR.y)),0.);c*=1.-loose*.4;
+    }
+    P+=go*go*ball(aR.xy)*5.*(.2+aR.z);
   }else if(uN>7.5){
     if(uP<.46){                                      // everything else that is falling in beside you
       show=on(.05,.14)*(1.-on(.40,.45));eye=0.;float k=fract(aR.x+uT*.05*(1.+aR.w)+uP*2.5),z=.12+9.*(1.-k)*(1.-k),a=aR.y*6.2831+z*.35+uT*.06;
