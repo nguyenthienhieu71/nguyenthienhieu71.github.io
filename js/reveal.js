@@ -1,35 +1,51 @@
-// Words that were inside the die. The page sets them as ordinary links; this reads where they landed,
-// so that the light and the sparks can be made of exactly the same letters.
+// The words the two hands hold. Each address is set in three rows inside an oval the shape of a palm;
+// the scene lays that drawing on the skin of the hand, so it bends, tilts and closes with it.
 
-/** at: page elements to copy; returns the drawing, where it belongs, and a seat in it for every spark */
-export function inscribe(links, vw, vh) {
-  const m = Math.min(vw, vh), boxes = links.map((e) => e.getBoundingClientRect()), pad = m * .09;
-  const x0 = Math.min(...boxes.map((b) => b.left)) - pad, x1 = Math.max(...boxes.map((b) => b.right)) + pad, y0 = Math.min(...boxes.map((b) => b.top)) - pad, y1 = Math.max(...boxes.map((b) => b.bottom)) + pad;
-  if (!(x1 - x0 > pad * 2.5)) return null;
-  const k = Math.min(2, 1600 / (x1 - x0)), W = Math.round((x1 - x0) * k), H = Math.round((y1 - y0) * k);
-  const make = () => { const c = Object.assign(document.createElement('canvas'), { width: W, height: H }); return [c, c.getContext('2d', { willReadFrequently: true })]; };
-  const [a, g] = make(), [b, s] = make();
-  links.forEach((e, i) => {
-    const css = getComputedStyle(e), r = boxes[i];
-    g.font = `${css.fontWeight} ${parseFloat(css.fontSize) * k}px ${css.fontFamily}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-    const t = e.textContent.trim(), want = (r.width - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)) * k, is = g.measureText(t).width;
-    g.save(); g.translate((r.left + r.width / 2 - x0) * k, (r.top + r.height / 2 - y0) * k); g.scale(want / is, 1); g.fillText(t, 0, 0); g.restore();
-  });
-  // red: the letters. green: how near you are to one
-  s.shadowColor = '#fff'; s.shadowBlur = m * .035 * k; s.shadowOffsetX = W * 2; s.drawImage(a, -W * 2, 0); s.drawImage(a, -W * 2, 0);
-  const A = g.getImageData(0, 0, W, H), B = s.getImageData(0, 0, W, H), d = A.data, spots = [];
-  for (let i = 0; i < d.length; i += 4) { const v = d[i + 3]; if (v > 130) spots.push(i / 4); d[i] = v; d[i + 1] = B.data[i + 3]; d[i + 2] = 0; d[i + 3] = 255; }
+// the oval, in the hand's own measure: half its width, half its height, where its middle is, how much it narrows
+export const OVAL = { a: .345, b: .232, x: .035, k: .50 };
+export const cut = (el) => { const t = el.textContent.trim(), at = [0, ...el.dataset.cut.split(',').map(Number), t.length]; return at.slice(1).map((z, i) => t.slice(at[i], z)); };
+
+/** rows: the lines for each hand; returns the drawing and a seat in it for every spark */
+export function inscribe(rows, family) {
+  const W = 1024, H = Math.round(W * OVAL.b / OVAL.a), full = () => { const c = Object.assign(document.createElement('canvas'), { width: W * 2, height: H }); return [c, c.getContext('2d', { willReadFrequently: true })]; };
+  const [a, g] = full(), [, s] = full(), [, h] = full(), wide = [.90, .95, .90], tall = H / 3.25;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; g.font = `800 ${Math.round(tall)}px ${family}`;
+  rows.forEach((lines, side) => lines.forEach((t, i) => {
+    g.save(); g.translate(W * (side + .5), H * .5 + (i - 1) * tall * 1.03 + tall * .30);
+    g.scale(Math.min(1.5, W * wide[i] / g.measureText(t).width), 1.12); g.fillText(t, 0, 0); g.restore();
+  }));
+  // red: the letters. green: how near you are to one. blue: how deep inside a stroke, which is what makes them round
+  h.filter = 'blur(8px)'; h.drawImage(a, 0, 0);
+  s.shadowColor = '#fff'; s.shadowBlur = 60; s.shadowOffsetX = W * 4; s.drawImage(a, -W * 4, 0); s.drawImage(a, -W * 4, 0);
+  const A = g.getImageData(0, 0, W * 2, H), B = s.getImageData(0, 0, W * 2, H).data, D = h.getImageData(0, 0, W * 2, H).data, d = A.data, spots = [];
+  for (let i = 0; i < d.length; i += 4) { const v = d[i + 3]; if (v > 130) spots.push(i / 4); d[i] = v; d[i + 1] = B[i + 3]; d[i + 2] = D[i + 3]; d[i + 3] = 255; }
   if (!spots.length) return null;
   g.putImageData(A, 0, 0);
   return {
-    pic: a, at: [(vh / 2 - (y0 + y1) / 2) / m, (x1 - x0) / 2 / m, (y1 - y0) / 2 / m],
-    seats(n) {
-      const out = new Float32Array(n * 4);
+    pic: a,
+    // where each letter lies once the hands are held out as `o` says
+    seats(n, o) {
+      const out = new Float32Array(n * 4), C = Math.cos(o.a), Z = Math.sin(o.a);
       for (let i = 0; i < n; i++) {
-        const q = spots[Math.floor(Math.random() * spots.length)], x = (q % W + Math.random()) / k + x0, y = (Math.floor(q / W) + Math.random()) / k + y0;
-        out.set([(x - vw / 2) / m, (vh / 2 - y) / m, (x - x0) / (x1 - x0), Math.random()], i * 4);
+        const q = spots[Math.floor(Math.random() * spots.length)], px = q % (W * 2) + Math.random(), side = px >= W ? 1 : 0, sg = side ? -1 : 1, X = (px - W * side) / W * 2 - 1, Y = 1 - (Math.floor(q / (W * 2)) + Math.random()) / H * 2;
+        const x = sg * X * OVAL.a + OVAL.x, y = Y * OVAL.b * Math.sqrt(1 - OVAL.k * X * X), P = side ? o.r : o.l;
+        out.set([P[0] + o.s * sg * (x * C - y * Z), P[1] + o.s * (x * Z + y * C), (X + 1) / 2, side + Math.random() * .99], i * 4);
       }
       return out;
     },
+  };
+}
+
+/** Whether each link is being pointed at, eased. The words themselves are drawn in the scene; the links are there to be pressed. */
+export function charm(links, { still, wake }) {
+  const all = links.map((el) => {
+    const o = { on: false, hov: 0 }, set = (on) => () => { o.on = on; wake(); };
+    el.addEventListener('pointerenter', set(true)); el.addEventListener('pointerleave', set(false));
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) set(true)(); }); el.addEventListener('blur', set(false));
+    return o;
+  });
+  return {
+    level: () => all.map((o) => o.hov),
+    step(dt) { all.forEach((o) => { o.hov = still() ? +o.on : Math.abs(o.on - o.hov) < .002 ? +o.on : o.hov + (o.on - o.hov) * (1 - Math.exp(-dt * 6)); }); },
   };
 }

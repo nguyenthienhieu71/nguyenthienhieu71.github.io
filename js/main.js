@@ -8,7 +8,7 @@ import { createMusic } from './music.js';
 import { createLast } from './last.js';
 import { createDie } from './dice.js';
 import { SLIT } from './quanta.js';
-import { inscribe } from './reveal.js';
+import { inscribe, charm, cut, OVAL } from './reveal.js';
 import { createFate, FACES } from './fate.js';
 import EN from './en.js';
 
@@ -123,7 +123,7 @@ const lerp2 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
 const starC = () => (small() ? { c: [.1, .5], zoom: .8 } : { c: [Math.min(.5, vw / vh * .24), .02], zoom: 1 });
 const px = ({ c, zoom }) => { const m = Math.min(vw, vh); return { x: vw / 2 + c[0] * m, y: vh / 2 - c[1] * m, zoom }; };
 // the ending pauses at one moment, just after the blast, while the first light and the web have their turn
-const HOLD = .25, SPAN = 2280, OWN = 680, MEET = 700, TELL = 500, SEAL = .87 * MEET, PAUSE = SPAN - OWN;
+const HOLD = .25, SPAN = 2580, OWN = 680, MEET = 700, TELL = 800, SEAL = .87 * MEET, PAUSE = SPAN - OWN;
 const endP = (y) => clamp((y - at.bang + vh * .05) / Math.max(1, at.end - at.bang - vh * .1)) * SPAN;
 const bangP = (y) => { const u = endP(y), h = HOLD * OWN; return u < h ? u / OWN : u < h + PAUSE ? HOLD : (u - PAUSE) / OWN; };
 // first whoever is there, then the light
@@ -181,7 +181,15 @@ function dieShot(d, a, L, S) {
   S.quanta = { c, zoom, die: v, q: [cube, orbital, slits, n], show: a * span(d, .225, .275) * (1 - span(d, .755, .80)) };
   S.focus = c; S.dice = { c, zoom };
 }
-let inkAt = [0, 1, 1], inkFor = '';
+const inkAt = [-.05, .95, .315];
+let inkFor = '', holds = { l: [-.5, -.1], r: [.5, -.1], s: .42, a: .3 }, metAt = -99, met = false;
+// both hands: brought in from the sides, held out, then put together
+function handsAt(w, g) {
+  const { l, r, s, a } = holds, rise = 1 - span(w, .07, .27), k = span(w, .62, .79) ** 1.7, blast = w <= .8 ? 0 : clamp((w - .8) / .2) * .6 + .4 * span(g, .87, .985), h = gifts.level(), sway = still() ? 0 : Math.sin(clock * .5) * .012;
+  const go = (p, d) => lerp2([p[0] + d * rise * 1.9 * Math.cos(a), p[1] - rise * 1.9 * Math.sin(a) + sway * d], [d * s * .125, small() ? -.26 : -.37], k);
+  if (blast > 0 !== met) { met = blast > 0; metAt = met && w < .97 ? clock : -99; }
+  return { at: [...go(l, -1), ...go(r, 1)], hov: [h[0] * (1 - k), h[1] * (1 - k), still() ? 99 : clock - metAt, s], pose: [mix(a, 1.5708, k), mix(-.16, 1.5708, k), k, blast] };
+}
 const e0 = eraP;
 function shot(y) {
   const L = [], w0 = at.work - vh, s0 = at.stack - vh * .95, b0 = at.dice - vh * .6, b1 = at.bang - vh * .22;
@@ -213,7 +221,11 @@ function shot(y) {
     if (under > 0) L.push({ i: 3, p: b < .3 ? b / .3 * .5 : .5 + clamp((b - .3) / .25) * .5, a: aB * under * (1 - word * .62), ...S.bang });
     if (meet > 0 && u > 0 && e < .1) {
       const g = S.god = { u, a: meet, c: [0, small() ? .10 : .05], zoom: small() ? .62 : 1 };
-      L.push({ i: 17, p: u, a: aB * meet, c: g.c, zoom: g.zoom, fx: [tellP(y), ...inkAt] }); if (u < 1) S.cast = { n: 9, p: u, c: g.c, zoom: g.zoom, fx: [tellP(y), ...inkAt] };
+      const w = tellP(y), hands = handsAt(w, u), both = { c: g.c, zoom: g.zoom, fx: [w, ...inkAt], hands };
+      if (hands.pose[3] < .8) L.push({ i: 17, p: u, a: aB * meet, ...both });
+      if (w > .06) L.push({ i: 18, p: u, a: aB * meet, ...both });
+      if (u < 1) S.cast = { n: 9, p: u, ...both };
+      S.tell = w;
     }
     if (first > 0) L.push({ i: 4, p: e, a: first, ...S.bang });
     S.focus = S.bang.c; S.tint = 0;
@@ -325,8 +337,8 @@ function page(y, dt) {
   }
   if (y > at.bang - vh) {
     const e = eraP(y), show = (el, a, z) => { const k = smooth((e - a) / .06) * (1 - smooth((e - z) / .05)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); };
-    show(era1, .14, .42); const g = godP(y), w = tellP(y), open = w > .06 && w < .97; write(g); reveal.style.setProperty('--said', (span(w, .25, .34) * (1 - span(w, .93, .985))).toFixed(3)); { const k = span(w, .04, .12) * (1 - span(w, .93, .985)); put(reveal.style, 'opacity', k.toFixed(3)); put(reveal.style, 'visibility', k > .02 ? 'visible' : 'hidden'); }
-    const nd = open ? 4 : mix(3 + 9 * clamp((g - .03) / .57), 3, smooth((g - .68) / .11)), nt = `N = ${Math.round(nd)}`; if (dimsAt.textContent !== nt) dimsAt.textContent = nt; put(dimsAt.style, 'opacity', (span(g, .05, .08) * (1 - span(g, .87, .90))).toFixed(3)); GOD.forEach((el, i) => { const [a, z] = [[.07, .30], [.38, .62], [.745, .83]][i], k = span(g, a, a + .035) * (1 - span(g, z, z + .035)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); }); show(era2, .62, .95);
+    show(era1, .14, .42); const g = godP(y), w = tellP(y), open = w > .06; write(g); palms.style.setProperty('--said', (span(w, .24, .33) * (1 - span(w, .62, .66))).toFixed(3)); gifts.step(dt); { const c = span(w, .655, .70) * (1 - span(w, .79, .81)); put(clap.style, 'opacity', c.toFixed(3)); put(clap.style, 'visibility', c > .02 ? 'visible' : 'hidden'); } { const k = span(w, .04, .12) * (1 - span(w, .63, .715)); put(reveal.style, 'opacity', k.toFixed(3)); put(reveal.style, 'visibility', k > .02 ? 'visible' : 'hidden'); }
+    const nd = open ? 4 : mix(3 + 9 * clamp((g - .03) / .57), 3, smooth((g - .68) / .11)), nt = `N = ${Math.round(nd)}`; if (dimsAt.textContent !== nt) dimsAt.textContent = nt; put(dimsAt.style, 'opacity', (span(g, .05, .08) * (1 - span(w, .78, .80))).toFixed(3)); GOD.forEach((el, i) => { const [a, z] = [[.07, .30], [.38, .62], [.745, .83]][i], k = span(g, a, a + .035) * (1 - span(g, z, z + .035)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); }); show(era2, .62, .95);
     const b = bangP(y), d = smooth((b - .85) / .06);
     bang.style.setProperty('--hush', (smooth((b - .008) / .02) * (1 - smooth((b - .088) / .01))).toFixed(3));
     bang.style.setProperty('--dawn', d.toFixed(3));
@@ -417,12 +429,21 @@ function say() {
   tell();
 }
 again.onclick = () => toss();
-const reveal = $('#reveal'), said = $$('#reveal>a'), copy = $('#copy');
+const reveal = $('#reveal'), said = $$('#reveal .gift'), copy = $('#copy'), palms = $('#palms'), clap = $('#clap');
+const gifts = charm(said, { still, wake: () => { dirty = true; } });
 // the letters are cut once, shortly before they are needed, and again if the page changes shape
 function write(g) {
   const key = `${vw}x${vh}${root.lang}`;
   if (g < .5 || g >= 1 || key === inkFor || !space || document.fonts?.status === 'loading') return;
-  inkFor = key; const r = inscribe(said, vw, vh); if (r) { inkAt = r.at; space.ink(r); }
+  inkFor = key;
+  // the palms are placed first, then the words are laid in them, then the links are laid over the words
+  const m = Math.min(vw, vh), half = vw / 2 / m, few = small(), s = few ? .56 : Math.min(.62, half / 1.90), a = few ? .10 : .26, x = few ? half - .42 * s : 1.34 * s * Math.cos(a) + .03;
+  holds = { s, a, l: [-x, few ? (.5 - .465) * vh / m : -.10], r: [x, few ? (.5 - .775) * vh / m : -.10] };
+  said.forEach((e, i) => {
+    const [px_, py] = i ? holds.r : holds.l, b = e.parentNode.style, sg = i ? -1 : 1, off = OVAL.x * s;
+    b.left = `${(vw / 2 + (px_ + sg * off * Math.cos(a)) * m).toFixed(1)}px`; b.top = `${(vh / 2 - (py + off * Math.sin(a)) * m).toFixed(1)}px`; b.width = `${(OVAL.a * 2 * s * m).toFixed(1)}px`; b.height = `${(OVAL.b * 2 * s * m).toFixed(1)}px`; b.setProperty('--a', `${(-sg * a).toFixed(3)}rad`);
+  });
+  const r = inscribe(said.map(cut), getComputedStyle(said[0]).fontFamily); if (r) { r.hold = holds; space.ink(r); }
 }
 copy.onclick = () => navigator.clipboard?.writeText(said[0].textContent.trim()).then(() => { copy.textContent = t('reveal.done'); setTimeout(() => { copy.textContent = t('reveal.copy'); }, 1800); }, () => {});
 const GOD = $$('.god'), dimsAt = $('#dims'), mergePin = $('.merge .pin'), chirp = $('#chirp'), era1 = $('#era1'), era2 = $('#era2'), grow = $('#grow');
@@ -523,7 +544,8 @@ function tick(now) {
       say();
     } else if (d >= 1 && !die.thrown()) { die.throw(true); fate.ready(die.n); die.step(0, clock); }
   }
-  const shake = still() ? 0 : die.hitPow * Math.exp(-die.hitAge * 7) * Math.sin(die.hitAge * 46);
+  const since_ = clock - metAt, jolt = since_ < 3 ? Math.exp(-since_ * 2.6) * Math.sin(since_ * 41) : 0;
+  const shake = still() ? 0 : jolt || die.hitPow * Math.exp(-die.hitAge * 7) * Math.sin(die.hitAge * 46);
   now3 = shot(y);
   if (now3.pair && !still()) orbit += dt * now3.pair.pace;
   // stand still at the end and space goes on growing without you
@@ -550,19 +572,19 @@ function tick(now) {
     const m = Math.min(vw, vh);
     space.draw(S.L, {
       age: 1 - Math.exp(-since / 18), torch: torchAt(m), seed: die.seed, quanta: S.quanta, cast: S.cast,
-      gw: S.dice ? [shake * .035, Math.abs(shake) * .035] : S.pair && !still() ? [S.pair.h * Math.cos(2 * orbit), S.pair.h] : [0, 0],
+      gw: S.dice || jolt ? [shake * .035, Math.abs(shake) * .035] : S.pair && !still() ? [S.pair.h * Math.cos(2 * orbit), S.pair.h] : [0, 0],
       sparks: S.sparks, focus: S.focus, warp: still() ? 0 : S.warp, tint: S.tint, vel: still() ? 0 : rush,
       t: clock, m: [ptr.x * vw / 2 / m, ptr.y * vh / 2 / m], mass: still() ? 0 : ptr.mass,
       wave: [wave.x, wave.y, still() ? 99 : clock - wave.at], gulp: still() ? 0 : flare(),
     });
     // learn whether this machine keeps up; the first second is only loading
-    if (++frames > 60 && gap < 200) { slow = slow * .96 + (gap > 24 ? .04 : 0); if (slow > .5) { slow = 0; frames = 0; easy = 0; if (space.ease()) falls++; }
+    if (++frames > 60 && gap < 200) { const lag = space.lag(); const kq = 1 - Math.exp(-gap / 750); slow += ((gap > 24 || lag > 60 ? 1 : 0) - slow) * kq; if (slow > .5) { slow = 0; frames = 0; easy = 0; if (space.ease()) falls++; }
       // steady for a good while: try the sharper picture again, but do not keep trying in vain
-      if (!space.full() && falls < 4) { easy = gap < 18 ? easy + gap : 0; if (easy > 8000) { easy = 0; frames = 0; space.sharpen(); } } }
+      if (!space.full() && falls < 4) { easy = gap < 18 && lag < 30 ? easy + gap : Math.max(0, easy - 400); if (easy > 8000) { easy = 0; frames = 0; space.sharpen(); } } }
     dirty = !space.ready() && !space.failed();
   } else dirty = false;
   // quieter near the horizon, silent for the moment before everything
-  music.level(Math.min(1 - gone, 1 - .55 * (S.in[0] > .5 ? holeP() ** 2 : 0), S.bang && S.b < .1 ? 1 - smooth(S.in[3]) : 1, S.pov ? 1 - smooth((S.pov - .9) / .08) : 1));
+  music.level(Math.min(1 - gone, 1 - .55 * (S.in[0] > .5 ? holeP() ** 2 : 0), S.bang && S.b < .1 ? 1 - smooth(S.in[3]) : 1, S.pov ? 1 - smooth((S.pov - .9) / .08) : 1, S.tell ? 1 - .9 * span(S.tell, .66, .79) * (1 - span(S.tell, .80, .83)) : 1));
   lastY = y;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now(); requestAnimationFrame(tick); } });
@@ -690,7 +712,7 @@ async function arrive() {
 // everything further down is made ready in quiet moments, one thing at a time, never in the middle of a scroll
 function prepare() {
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
-  const jobs = [1, 2, 3, 4, 5, 18, 19, 20, 6, 7, 8, 9, 10, 11, 17].map((i) => () => !space || space.warm(i));
+  const jobs = [1, 2, 3, 4, 5, 19, 20, 21, 6, 7, 8, 9, 10, 11, 17, 18].map((i) => () => !space || space.warm(i));
   jobs.push(() => !space || space.deal());
   $$('.ph img').forEach((i) => jobs.push(() => { i.loading = 'eager'; return true; }));
   floats.forEach((f) => { if (!f.junk) jobs.push(() => { f.doll ??= f.doll === undefined ? puppet(f.el, POSES[f.brace ? 'brace' : 'dive']) : null; return true; }); });

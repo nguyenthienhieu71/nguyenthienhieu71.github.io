@@ -446,7 +446,7 @@ vec3 axis(float j,float n,float t,float m){
 `;
 export const WORLD_V = `precision highp float;
 attribute vec4 aR;attribute vec4 aX;
-uniform vec2 uRes,uC,uM;uniform float uT,uP,uN,uZoom,uDot;uniform vec4 uFx;varying vec4 vC;
+uniform vec2 uRes,uC,uM;uniform float uT,uP,uN,uZoom,uDot;uniform vec4 uFx,uHands,uHov,uPose;varying vec4 vC;
 float on(float a,float b){return smoothstep(a,b,uP);}
 float win(float a,float b,float c,float d){return on(a,b)*(1.-on(c,d));}
 vec3 pal(float t){return .5+.5*cos(6.2831*(t+vec3(0.,.33,.67)));}
@@ -525,13 +525,30 @@ vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
       q=a0*u.x+a1*u.y+a2*u.z;}
     q*=.33;q.xy*=rot(uT*.30);q.yz*=rot(uT*.23+.6);P=mix(P,q,d);eye=mix(eye,2.5,d);show*=1.-on(.95,.99);
     c=mix(c,mix(vec3(.62,.66,1.),vec3(1.,.70,.36),pipy)*(.15+run*.7),d);
-    // and what was shut up in it, seen from a direction that has no lid
+    // and what was shut up in it: the letters, and two swarms, wound opposite ways like charges in a chamber
     if(uFx.x>0.){
-      float k=clamp(uFx.x*4.6-.25-aX.z*.45-aR.w*.35,0.,1.);k=k*k*(3.-2.*k);vec3 L=vec3((aX.xy-uC)/uZoom/1.5*2.5,0.);L.xy+=.0035*vec2(sin(uT*1.7+aR.x*40.),cos(uT*1.4+aR.y*40.));
+      float k=clamp(uFx.x*7.-.35-aX.z*.45-aR.w*.35,0.,1.),pick=fract(aR.w*53.31),sd=aX.w<1.?-1.:1.,close=uPose.z,bl=uPose.w,S=uHov.w;k=k*k*(3.-2.*k);
+      float hv=sd<0.?uHov.x:uHov.y;vec2 hd=sd<0.?uHands.xy:uHands.zw,dir=vec2(-sd*cos(uPose.x),sin(uPose.x)),mid=hd+dir*.14*S;vec3 warm=sd<0.?vec3(1.,.62,.24):vec3(.34,.72,1.);
+      vec2 f=aX.xy;float dep=0.,glint=pow(.5+.5*sin(aX.z*9.-uT*1.6+aR.w*.8),16.);vec3 lit=warm*(.04+glint*.32+big*.5)*(pick<.30?1.-.85*smoothstep(.28,.36,uFx.x)*(1.-smoothstep(.62,.70,uFx.x)):1.);
+      if(pick<.30){float bk=smoothstep(0.,.35,close),ba=aR.x*6.2831+sd*uT*2.+aR.z*5.,br=S*.24*sqrt(aR.z);vec2 core=hd+dir*.05*S+vec2(cos(ba),sin(ba)*.8)*br;f=mix(f,core,bk);f+=bk*(1.-bk)*vec2(sin(aR.y*40.),cos(aR.x*50.))*.5*S;lit*=mix(1.,.55,bk);f+=.0035*vec2(sin(uT*1.7+aR.x*40.),cos(uT*1.4+aR.y*40.));}
+      else if(pick<.78){                             // held near, never touching
+        float a=6.2831*aR.x+sd*uT*(.22+.55*aR.y),R=(.62+.95*pow(aR.z,1.5))*S*(1.+.12*sin(uT*.8+aR.y*30.))*(1.-.25*hv),i=(aR.y-.5)*2.2;
+        vec3 o=vec3(cos(a)*R*1.45,sin(a)*R*.8*cos(i),sin(a)*R*sin(i));o.xy*=rot(-sd*uPose.x);f=mid+o.xy;dep=o.z;
+        lit=mix(warm,pal(aR.z*.6+uT*.05),.28)*(.24+1.5*big+.7*pow(fract(aR.x*3.-sd*uT*.2),9.)*(1.+hv*1.5)+hv*.22);size=1.1+big*.7;
+      }else if(pick<.92){                            // tracks: a charge losing its speed in a magnetic field
+        float id=floor(aR.x*26.),h1=fract(id*.6180),h2=fract(id*.7548),t=aR.y,life=fract(uT*.11+h1),a=sd*(t*17.+h2*6.28),R=S*(.05+.24*h2)*exp(-t*2.6);
+        f=mid+S*vec2((h1-.5)*2.7,(h2-.5)*1.9)+vec2(cos(a),sin(a))*R+vec2(t*.10*sd,0.)*S;
+        size=1.2;lit=warm*(.65+2.6*smoothstep(.05,0.,abs(life*1.3-t)))*step(t,life*1.3)*smoothstep(1.,.75,life);
+      }else{                                         // now and then a pair finds each other
+        float id=floor(aR.x*22.),t=fract(uT*.37+id*.618),n=floor(uT*.37+id*.618);vec2 h=fract(vec2(id*.7548+n*.37,id*.5698+n*.71));float a=h.x*6.28,s=aR.y<.5?-1.:1.;
+        vec2 at=(uHands.xy+uHands.zw)*.5+(h-.5)*vec2(.55,.75)*(1.-close*.8),d=vec2(cos(a),sin(a));float g=max(t-.35,0.)/.65;
+        f=t<.35?at+s*d*(.35-t)*.55+vec2(d.y,-d.x)*s*.02:at+d.yx*vec2(1.,-1.)*s*(g*.55-aR.z*.07*step(.02,g));
+        f+=.004*(aR.zw-.5);lit=t<.35?(s<0.?vec3(1.,.62,.24):vec3(.34,.72,1.))*.8:vec3(1.,.93,1.)*(.35+4.*exp(-g*16.))*(1.-g);
+      }
+      vec3 L=vec3((f-uC)/uZoom/1.5*2.5,0.);L.xy*=1.+dep*.35;L.z=dep*.9;
       float way=sin(k*3.1416);vec3 o=ball(aR.xy)*(.5+aR.z);o.xy*=rot(k*5.+uT*.2);
-      P=mix(P,L,k)+o*way*.75;float glint=pow(.5+.5*sin(aX.z*9.-uT*1.6+aR.w*.8),16.);
-      vec3 lit=mix(vec3(1.,.70,.36),pal(aX.z*.7+uT*.04),.35)*(.10+glint*.55+big*.7);c=mix(c,lit,k)+c*way*1.2;
-      float loose=step(.80,aR.w)*k;P+=loose*vec3(.05*sin(uT*.6+aR.x*30.),.10*fract(aR.z+uT*.12*(.4+aR.y)),0.);c*=1.-loose*.4;
+      P=mix(P,L,k)+o*way*.75;c=mix(c,lit,k)+c*way*1.2;
+      if(bl>0.){float q=pow(bl,.62);vec3 d=ball(aR.xy);P+=(d*(.5+5.*aR.z*aR.z)+vec3(d.y,-d.x,0.)*sd*1.1)*q*1.6;c=mix(c,mix(vec3(1.,.8,.6),warm,.5)*(.35+big*2.),min(1.,bl*8.))*(1.-smoothstep(.35,.7,bl));}
     }
     P+=go*go*ball(aR.xy)*5.*(.2+aR.z);
   }else if(uN>7.5){

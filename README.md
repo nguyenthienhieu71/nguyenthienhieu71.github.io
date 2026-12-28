@@ -18,7 +18,7 @@ python -m http.server 8000
 | `js/dice.js`, `js/quanta.js` | Viên xúc xắc, orbital nguyên tử hydro và thí nghiệm hai khe |
 | `js/thrower.js`, `js/singular.js` | Có những thứ nên tự tìm ra |
 | `js/worlds.js`, `js/fate.js` | Sáu kết cục, mỗi mặt xúc xắc một thế giới |
-| `js/presence.js`, `js/reveal.js` | Cuộc gặp sau vụ nổ |
+| `js/presence.js`, `js/reveal.js`, `js/hands.js` | Cuộc gặp sau vụ nổ |
 | `js/last.js` | Điều xảy ra khi không ai chạm vào trang trong một thời gian dài |
 | `js/music.js` | "Vẫn đang rơi", bản passacaglia cho đại phong cầm viết riêng cho trang; `tools/organ.py` tạo ra `audio/still-falling.m4a` |
 | `js/life.js` | Những thứ tự chuyển động: thiên thạch, sao chổi, đồ vật trôi, hạt từ trường |
