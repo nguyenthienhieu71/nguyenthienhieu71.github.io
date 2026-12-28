@@ -147,7 +147,8 @@ function pairAt(y) {
 /* The die. Four scenes on one stretch of scroll: every throw at once, an electron, two slits, and a throw of your own. */
 const die = createDie();
 // it holds together until there is something to show for it
-die.may = () => !space || (space.has(14) && space.has(15));
+// but it does not hold for ever: a slow machine or a slow line must not keep it in one piece
+die.may = () => { const s = (performance.now() - tossed) / 1000; return !space || (space.has(14) && (space.has(15) || s > 3)) || s > 7; };
 const diceP = (y) => clamp((y - at.dice + vh * .22) / Math.max(1, at.fate - at.dice - vh * .02));
 const fateP = (y) => clamp((y - at.fate + vh * .20) / Math.max(1, at.bang - at.fate)), fate = createFate($('#life'));
 const IN = .585;
@@ -172,7 +173,7 @@ function dieShot(d, a, L, S) {
   const cube = 1 - span(d, .235, .33) * (1 - back), orbital = clamp((d - .31) / .16) * 2, slits = span(d, .475, .53) * (1 - span(d, .685, .74)), n = clamp((d - .515) / .14) ** 2.4;
   const v = { ...die.view(dive, table), act: [span(d, 0, .05) * (1 - span(d, .235, .285)) + span(d, .745, .785), span(d, .02, .08) * (1 - span(d, .22, .28)) + (die.thrown() ? 0 : span(d, .73, .765) * .7), table, slits], hit: [die.hitAge, die.hitPow, dive], peek, crack: d > .74 ? die.crack() : [0, -1] };
   const cr = v.crack;
-  L.push({ i: cr[1] >= 0 ? 14 : cr[0] > 0 && space?.has(13) ? 13 : 5, p: d, a: a * (1 - span(d, .985, 1)), c, zoom, die: v });
+  L.push({ i: cr[1] >= 0 && (!space || space.has(14)) ? 14 : cr[0] > 0 && space?.has(13) ? 13 : 5, p: d, a: a * (1 - span(d, .985, 1)), c, zoom, die: v });
   S.quanta = { c, zoom, die: v, q: [cube, orbital, slits, n], show: a * span(d, .225, .275) * (1 - span(d, .755, .80)) };
   S.focus = c; S.dice = { c, zoom };
 }
@@ -392,7 +393,11 @@ function toss(face) {
   if (die.toll > 0 && !sworn && space) {               // only those who go looking for it pay for it
     sworn = true;
     const img = new Image(); img.src = 'img/astro-wonder.webp';
-    img.decode().then(() => { space.sit(img); let todo = [14, 15, 13, 12, 16]; const look = () => { todo = todo.filter((i) => !space.warm(i)); if (todo.length) setTimeout(look, 60); }; look(); }, () => { sworn = false; });
+    img.decode().then(() => space.sit(img), () => { sworn = false; });
+    // what is needed first goes first; the rest can be got ready while it is falling apart
+    let todo = [14, 15], more = [13, 12, 16];
+    const look = () => { todo = todo.filter((i) => !space.warm(i)); if (!todo.length) { todo = more; more = []; } if (todo.length) setTimeout(look, 60); };
+    look();
   }
 }
 let gotWas = '', whole = true;
