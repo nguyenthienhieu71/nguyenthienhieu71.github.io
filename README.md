@@ -14,7 +14,13 @@ python -m http.server 8000
 | `js/post.js` | Ống kính: quầng sáng, vệt lóe, nhòe chuyển động, hạt phim và 120 nghìn hạt ở đoạn kết |
 | `js/tide.js` | Từng chữ bị hút vào hố đen và bay trở ra |
 | `js/puppet.js` | Phi hành gia cử động, bắt sáng và phản chiếu trên kính mũ |
-| `js/sound.js` | Nhạc nền gốc, tạo trực tiếp bằng Web Audio |
+| `js/seedfield.js` | Độ gợn của vũ trụ sơ khai, dùng chung cho ánh sáng đầu tiên và mạng lưới vũ trụ |
+| `js/dice.js`, `js/quanta.js` | Viên xúc xắc, orbital nguyên tử hydro và thí nghiệm hai khe |
+| `js/thrower.js`, `js/singular.js` | Có những thứ nên tự tìm ra |
+| `js/worlds.js`, `js/fate.js` | Sáu kết cục, mỗi mặt xúc xắc một thế giới |
+| `js/presence.js` | Cuộc gặp sau vụ nổ |
+| `js/last.js` | Điều xảy ra khi không ai chạm vào trang trong một thời gian dài |
+| `js/music.js` | "Vẫn đang rơi", bản passacaglia cho đại phong cầm viết riêng cho trang; `tools/organ.py` tạo ra `audio/still-falling.m4a` |
 | `js/life.js` | Những thứ tự chuyển động: thiên thạch, sao chổi, đồ vật trôi, hạt từ trường |
 | `js/multiverse.js` | Điều xảy ra khi chạm vào phi hành gia |
 | `js/demos.js` | Các mô hình tương tác của dự án |

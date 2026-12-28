@@ -66,13 +66,15 @@ export function puppet(box, pose) {
   img.addEventListener('load', () => img.decode().then(take, () => {}));
   if (img.complete) img.decode().then(take, () => {});
   canvas.addEventListener('webglcontextlost', () => { lost = true; box.classList.remove('puppet'); canvas.remove(); });
-  let size = 0;
+  let size = 0, wide = box.offsetWidth;
+  // sizes are told to us, never asked for in the middle of a frame
+  new ResizeObserver(() => { wide = box.offsetWidth; }).observe(box);
   const J4 = new Float32Array(20), K3 = new Float32Array(15);
   return {
     /** light: { col, side, dir:[x,y down], pow }, stir: how hard he is moving */
     draw(clock, light, stir = 1) {
       if (!loaded || lost) return;
-      const want = Math.min(900, Math.round(box.offsetWidth * Math.min(devicePixelRatio || 1, 1.75) / .92));
+      const want = Math.min(900, Math.round(wide * Math.min(devicePixelRatio || 1, 1.75) / .92));
       if (want !== size) { size = want; canvas.width = canvas.height = want; gl.viewport(0, 0, want, want); }
       pose.joints.forEach((j, i) => {
         J4.set([j.px, j.py, j.tx, j.ty], i * 4);

@@ -47,12 +47,13 @@
   </nav>
   <div class="tools">
     <button id="lang" type="button" aria-label="Switch to English"><span lang="vi">VI</span><span lang="en">EN</span></button>
-    <button id="sound" type="button" aria-pressed="false" aria-label="Bật nhạc" data-ta="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4M9 6v12M13 9v6M17 4v16M21 10v4"/></svg><span data-t="sound.t">Nhạc</span></button>
+    <button id="sound" type="button" aria-pressed="false" aria-label="Nhạc: Vẫn đang rơi" data-ta="sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4M9 6v12M13 9v6M17 4v16M21 10v4"/></svg><span data-t="sound.t">Nhạc</span></button>
     <button id="motion" type="button" aria-pressed="false" aria-label="Dừng chuyển động" data-ta="motion">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg>
     </button>
   </div>
 </header>
+
 
 <!-- Where you are. The dot falls with you. -->
 <div class="route" aria-hidden="true">
@@ -60,7 +61,8 @@
   <span style="--at:0" data-t="nav.hole">Hố đen</span>
   <span style="--at:1" data-t="route.worm">Hố sâu</span>
   <span style="--at:2" data-t="route.star">Sao neutron</span>
-  <span style="--at:3" data-t="route.bang">Big Bang</span>
+  <span style="--at:3" data-t="route.dice">Xúc xắc</span>
+  <span style="--at:4" data-t="route.bang">Big Bang</span>
 </div>
 
 <button id="astro" class="ph" type="button" aria-label="Chạm vào phi hành gia" data-ta="astro"><img src="img/astro-fall.webp" width="900" height="900" alt="" fetchpriority="high"></button>
@@ -116,6 +118,7 @@
     </header>
 
     <article class="feat">
+      <div class="far" style="--v:5s"><p><b data-t="far.a.n">Sao Teegarden</b> <span data-t="far.a.d">cách 12,5 năm ánh sáng</span></p><i aria-hidden="true"></i><p data-t="far.a.s">Ánh sáng bạn thấy từ nó hôm nay đã rời đi 12,5 năm trước.</p></div>
       <div class="copy">
         <h3 data-t="exo.h">Khám phá ngoại hành tinh</h3>
         <p class="big" data-t="exo.big">Đi tìm Trái Đất thứ hai trong 6.488 hành tinh từ dữ liệu NASA.</p>
@@ -140,6 +143,7 @@
     </article>
 
     <article class="feat flip">
+      <div class="far" style="--v:9s"><p><b data-t="far.b.n">Cụm thiên hà Perseus</b> <span data-t="far.b.d">cách 240 triệu năm ánh sáng</span></p><i aria-hidden="true"></i><p data-t="far.b.s">Ánh sáng này lên đường khi những con khủng long đầu tiên xuất hiện.</p></div>
       <div class="copy">
         <h3>Cosmic Web Explorer</h3>
         <p class="big" data-t="web.big">Chuyến đi 3D từ Dải Ngân Hà đến ánh sáng cổ xưa nhất.</p>
@@ -154,6 +158,7 @@
     </article>
 
     <article class="feat">
+      <div class="far" style="--v:3s"><p><b data-t="far.c.n">Sao Hải Vương</b> <span data-t="far.c.d">cách hơn 4 giờ ánh sáng</span></p><i aria-hidden="true"></i><p data-t="far.c.s">Nhìn nó tức là nhìn về hơn bốn giờ trước.</p></div>
       <div class="copy">
         <h3>Cosmos Atlas</h3>
         <p class="big" data-t="atlas.big">Cả Hệ Mặt Trời trong một trang web.</p>
@@ -169,6 +174,7 @@
 
     <h2 class="mid" data-t="tools.h">Và vài công cụ cho người làm phần mềm.</h2>
     <div class="trio">
+      <div class="far" style="--v:1.3s"><p><b data-t="far.d.n">Mặt Trăng</b> <span data-t="far.d.d">cách 1,3 giây ánh sáng</span></p><i aria-hidden="true"></i><p data-t="far.d.s">Gần nhà rồi. Nhưng vẫn là quá khứ.</p></div>
       <article>
         <h3>RepoGuide</h3>
         <p data-t="repo.p">Thả một tệp ZIP mã nguồn vào và tìm đường trong đó: cây thư mục, liên kết import, tìm kiếm có dẫn nguồn. Hỏi AI là tùy chọn, và bạn luôn thấy trước đoạn mã sẽ gửi đi.</p>
@@ -200,9 +206,73 @@
   </div>
 </section>
 
+<section class="merge" id="merge" aria-labelledby="h-merge" data-c="star">
+  <div class="pin">
+    <div class="wrap">
+      <div>
+        <h2 id="h-merge" data-t="merge.h">Rồi một ngôi sao nữa tìm đến.</h2>
+        <p data-t="merge.p">Hai sao neutron xoáy vào nhau làm rung chính không gian. Trang này cũng co giãn theo.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path id="chirp"/></svg>
+        <figcaption data-t="merge.c">Sóng hấp dẫn: càng gần, càng nhanh, rồi tắt.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="dice" id="dice" aria-labelledby="h-dice" data-c="dice">
+  <div class="pin wrap">
+    <div class="act" id="act1">
+      <h2 id="h-dice" data-t="dice.h">Chúa có chơi xúc xắc không?</h2>
+      <p data-t="dice.p">Einstein tin là không. Ông nghĩ bên dưới mọi sự ngẫu nhiên phải có một quy luật ẩn.</p>
+    </div>
+    <div class="act" id="act2">
+      <h3 data-t="dice.h2">Electron không ở một chỗ nào cả.</h3>
+      <p data-t="dice.p2">Nó chỉ có xác suất. Đám mây này là những nơi có thể tìm thấy nó, tính từ phương trình Schrödinger cho nguyên tử hydro.</p>
+    </div>
+    <div class="act" id="act3">
+      <h3 data-t="dice.h3">Từng hạt thì ngẫu nhiên. Cả đám đông thì không.</h3>
+      <p data-t="dice.p3">Không ai đoán được chấm tiếp theo rơi vào đâu, vậy mà chúng luôn vẽ ra đúng những vạch này.</p>
+      <p data-t="dice.p3b">Rê chuột hoặc chạm vào hai khe để nhìn trộm. Các vạch sẽ biến mất.</p>
+    </div>
+    <div class="act" id="act4">
+      <h3 data-t="dice.h4">Vậy thì gieo thử.</h3>
+      <p id="got" role="status"></p>
+      <button class="btn" id="again" type="button" data-t="dice.again">Gieo lại</button>
+      <div class="cheat" role="group" aria-labelledby="cheat"><p id="cheat" data-t="dice.cheat">Hoặc gian lận, bắt nó ra mặt bạn muốn:</p><div id="faces"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- One of six endings, whichever the die has chosen. The words are put in by the script. -->
+<section class="fate" id="fate" aria-labelledby="h-fate" data-c="dice">
+  <div class="pin wrap">
+    <div class="tale"><h2 id="h-fate"></h2><p></p></div>
+    <div class="tale"><h3></h3><p></p></div>
+    <div class="tale"><h3></h3><p></p></div>
+    <div class="tale"><h3></h3><p></p></div>
+    <div class="tale"><h3></h3><p></p></div>
+    <div class="tale"><h3></h3><p></p></div>
+    <div class="tale"><h3></h3><p></p></div>
+    <div class="tale"><h3></h3><p></p></div>
+    <div class="tale"><h3></h3><p></p></div>
+  </div>
+</section>
+
 <section class="bang" id="bang" aria-labelledby="h-bang" data-c="bang">
   <div class="pin">
     <p class="hush" data-t="bang.hush">Rồi chẳng còn gì.</p>
+    <p class="era" id="era1" data-t="era.light">Vũ trụ 380.000 tuổi. Đây là ánh sáng cổ nhất còn tới được mắt ta, và những đốm này chỉ lệch nhau vài phần trăm nghìn độ.</p>
+    <p class="dims" id="dims" aria-hidden="true"></p>
+    <div class="era god"><h3 data-t="god.h1">Và ở đây, có một ai đó.</h3><p data-t="god.p1">Người ở trong không gian N chiều. Bạn chỉ thấy được lát cắt ba chiều, nên mọi thứ cứ hiện ra rồi tan đi từ hư không.</p></div>
+    <div class="era god"><h3 data-t="god.h2">Bạn hỏi: “Người có chơi xúc xắc không?”</h3><p data-t="god.p2">Người không trả lời. N cứ tăng lên, và câu hỏi của bạn không đủ chiều để chứa câu trả lời. Rê chuột để xoay những hướng bạn không thấy.</p></div>
+    <div class="era god"><h3 data-t="god.h3">Rồi Người gập lại, chỉ còn ba chiều.</h3><p data-t="god.p3">Thứ nằm lại trong tay bạn là một viên xúc xắc. Và có ánh sáng.</p></div>
+    <div class="era" id="era2">
+      <p data-t="era.web">Đốm nào đậm hơn một chút thì hút thêm vật chất về mình, và vũ trụ thành một tấm lưới.</p>
+      <p data-t="era.dark">Khoảng 85% vật chất không hề phát sáng. Rê chuột hoặc chạm để soi ra nó.</p>
+      <p><a href="https://github.com/nguyenthienhieu71/cosmic-web-explorer" data-t="era.link">Mình đã dựng tấm lưới này thành Cosmic Web Explorer</a></p>
+    </div>
     <div class="dawn wrap">
       <span class="ph wonder"><img src="img/astro-wonder.webp" width="900" height="900" loading="lazy" decoding="async" alt=""></span>
       <div>
@@ -212,10 +282,16 @@
           <a class="btn" href="https://github.com/nguyenthienhieu71" data-t="bang.gh">Tìm mình trên GitHub</a>
           <a class="btn ghost" href="#top" data-t="bang.again">Rơi lại lần nữa</a>
         </p>
+        <p id="grow" aria-hidden="true"></p>
       </div>
     </div>
   </div>
 </section>
 </main>
+
+<div id="last" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <p><b data-t="end.a">Vũ trụ này đã nguội hẳn.</b> <span data-t="end.b">Chạm vào đâu cũng được để bắt đầu lại.</span></p>
+</div>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { FIELD } from './seedfield.js';
 // The camera. Scenes are drawn into a texture with room for light brighter than white;
 // this file is what a lens and a strip of film then do to it, plus the hundred thousand sparks of the ending.
 export const COPY = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -22,12 +23,13 @@ void main(){vec3 c=vec3(0);float s=0.;
   gl_FragColor=vec4(c/s,1.);}`;
 
 export const LENS = `precision highp float;varying vec2 v;
-uniform sampler2D uTex,uB1,uB2,uB3;uniform vec2 uRes,uF;uniform float uT,uVel,uWarp,uTint;
+uniform sampler2D uTex,uB1,uB2,uB3;uniform vec2 uRes,uF;uniform float uT,uVel,uWarp,uTint;uniform vec2 uGw;   // stretch now, and the most it gets to
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
   vec2 asp=uRes/min(uRes.x,uRes.y),d=v-uF;float r=length(d*asp);
   // crossing a threshold pulls the whole picture toward the point you are falling into
   float w=uWarp*exp(-r*1.4);vec2 uv=v+d*(-.42*w)+vec2(-d.y,d.x)*w*.5;
+  uv=.5+(uv-.5)*vec2(1.-uGw.x,1.+uGw.x)*(1.-uGw.y);   // a passing gravitational wave: wider, then taller
   vec2 dir=uv-uF;
   // speed smears light outward, and each colour a little differently
   float len=clamp(uVel,0.,1.4)*.085+uWarp*.12,ab=.0035+.014*uVel+.03*uWarp,j=h(gl_FragCoord.xy+uT)-.5;
@@ -50,7 +52,9 @@ void main(){
 /* Every spark knows four places: where the blast throws it, its orbit in a galaxy,
    its seat in the name, and the sky it settles into. Scrolling only decides which one it believes in. */
 export const SPARK_V = `precision highp float;
+uniform float uE,uAge;uniform vec2 uTorch,uSeed;
 attribute vec4 aR;attribute vec2 aW;uniform vec2 uRes,uC;uniform float uB,uT,uZoom,uDot;varying vec4 vC;
+${FIELD}
 float st(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*x*(x*(x*6.-15.)+10.);}
 void main(){
   float z=aR.y*2.-1.,a=aR.x*6.28318,q=sqrt(1.-z*z);vec3 dir=vec3(cos(a)*q,sin(a)*q,z);
@@ -59,6 +63,13 @@ void main(){
   float e=1.-exp(-max(uB-.115,0.)*13.);
   vec3 A=dir*(.10+pow(aR.z,1.6)*2.1)*e;
   A+=.09*e*vec3(sin(dir.y*9.+uT*.5+aR.z*6.),sin(dir.z*8.+uT*.4),sin(dir.x*9.-uT*.45));
+  // fallen into the web: matter moves toward where there was already slightly more of it (Zel'dovich, 1970)
+  float webbed=step(.2,uE),dark=step(.15,fract(aR.w*91.37)),lump=0.,torch=0.;
+  if(webbed>0.&&uB<.42){
+    vec2 seat=(aR.xy-.5)*uRes/min(uRes.x,uRes.y)*1.3/uZoom;float grow=st(.42,.88,uE)*.98+.04;
+    lump=lumps(seat+uSeed);A=vec3(seat+fallTo(seat+uSeed)*grow,(aR.z-.5)*.10);
+    vec2 tq=uC+A.xy*uZoom-uTorch;torch=exp(-dot(tq,tq)*26.);
+  }
   // in orbit
   float rad=.02+.86*pow(aR.z,.9),arm=floor(aR.x*2.999)*2.0944,loose=(fract(aR.x*31.7)+fract(aR.x*77.1)-1.);
   float th=arm-log(rad+.04)*2.3+loose*(.55+.25/(rad+.4))+uT*.16/(rad+.22);
@@ -70,7 +81,7 @@ void main(){
   // at rest
   vec3 S=mix(G*1.35,dir*(.7+aR.z*1.3),step(.45,fract(aR.w*19.7)));
   float g=st(.29+late,.40+late,uB),w=st(.50+late,.60+late,uB),s=st(.73+late,.86+late,uB);
-  vec3 P=mix(A,G,g);P=mix(P,W,w);P=mix(P,S,s);
+  vec3 P=mix(A,G,g);P=mix(P,W,w);P=mix(P,S,s);P.xy*=1.+uAge*1.2*s;
   float stir=sin(g*3.1416)*.16+sin(w*3.1416)*.24+sin(s*3.1416)*.34;
   P+=stir*vec3(sin(P.y*5.+aR.x*9.+uT*.7),cos(P.x*5.+aR.z*9.),sin(aR.w*20.+uT));
   float per=1.9/max(1.9+P.z,.25);
@@ -80,7 +91,11 @@ void main(){
   vec3 hot=mix(vec3(1.,.50,.20),vec3(1.,.90,.72),aR.z),gal=mix(vec3(1.,.80,.55),mix(vec3(.95,.38,.55),vec3(.45,.66,1.),fract(aR.w*3.3)),smoothstep(.05,.6,rad));
   vec3 nam=mix(vec3(1.,.62,.30),vec3(1.,.93,.80),clamp(aW.y*2.2+.55,0.,1.));
   vec3 c=mix(hot,gal,g);c=mix(c,nam,w);c=mix(c,gal,s);
-  float f=smoothstep(.115,.14,uB)*mix(mix(.62,.40,g),mix(.34,.15,s),max(w,s));
+  // most of it never shines at all; you only see it where you hold a light
+  float ww=webbed*(1.-g),glow=mix(1.5+4.5*smoothstep(-.4,1.6,lump),torch*2.6,dark);
+  c=mix(c,mix(mix(vec3(1.,.66,.36),vec3(.86,.92,1.),smoothstep(2.2,.2,lump)),vec3(.46,.30,1.),dark),ww);
+  float red=s*uAge*smoothstep(.15,1.3,length(P.xy));c=mix(c,vec3(max(c.r,.8),c.g*.25,c.b*.14),red)*(1.-red*.3);
+  float f=mix(1.,glow,ww)*(1.-st(.0,.10,uE)+st(.42,.62,uE))*smoothstep(.115,.14,uB)*mix(mix(.62,.40,g),mix(.34,.15,s),max(w,s));
   vC=vec4(c*tw*f*(1.+big*2.),1.);
 }`;
 export const SPARK_F = `precision highp float;varying vec4 vC;

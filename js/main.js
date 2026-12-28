@@ -4,7 +4,11 @@ import { esi, web, atlas, techs } from './demos.js';
 import { life, axis } from './life.js';
 import { split, flock } from './tide.js';
 import { puppet, POSES } from './puppet.js';
-import { createSound } from './sound.js';
+import { createMusic } from './music.js';
+import { createLast } from './last.js';
+import { createDie } from './dice.js';
+import { SLIT } from './quanta.js';
+import { createFate, FACES } from './fate.js';
 import EN from './en.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -27,6 +31,43 @@ const VI = {
   'planet.0': 'Sao Thủy', 'planet.1': 'Sao Kim', 'planet.2': 'Trái Đất', 'planet.3': 'Sao Hỏa', 'planet.4': 'Sao Mộc', 'planet.5': 'Sao Thổ', 'planet.6': 'Sao Thiên Vương', 'planet.7': 'Sao Hải Vương',
   'tech.used': '{t} có mặt trong {list}.', 'tech.exo': 'Khám phá ngoại hành tinh',
   'hey.0': 'Alo, Trái Đất nghe rõ không?', 'hey.1': 'Ai cắt dây của mình thế?', 'hey.2': 'Chỗ này hút thật sự.', 'hey.3': 'Đừng chạm vào mình nhé.', 'hey.4': 'Mình ổn. Chắc vậy.', 'hey.5': 'Tối nay chắc về muộn.',
+  'grow.say': 'Từ lúc bạn dừng ở đây, một thiên hà cách 100 triệu năm ánh sáng đã lùi xa thêm {n} km.',
+  'dice.t3': 'Có thứ gì đó trong xúc xắc vừa nứt.', 'dice.t4': 'Vết nứt đang lan ra. Bạn thật sự không muốn nhìn vào trong à?', 'dice.t5': 'Ánh sáng đang lọt ra ngoài. Gieo thêm lần nữa là vỡ.', 'dice.t6': 'Nó không chịu nổi nữa rồi.', 'dice.broken': 'Vỡ rồi. Không còn mặt nào để đọc, chỉ còn thứ ở bên trong. Rơi vào đi.', 'dice.mend': 'Ghép xúc xắc lại',
+  'f7.n': "Người gieo",
+  'f7.a.h': "Xúc xắc vỡ, và thứ bên trong tràn ra.", 'f7.a.p': "Trong đó có cả một thiên hà. Bạn đã gieo nó sáu lần mà chưa lần nào nhìn vào.",
+  'f7.b.h': "Đó không phải viên duy nhất.", 'f7.b.p': "Viên nào ở đây cũng mang một thiên hà của riêng mình. Không viên nào biết mình đang bị gieo.",
+  'f7.c.h': "Có người đang gieo chúng.", 'f7.c.p': "Người ấy làm bằng sao, và lớn đến mức một hố đen chỉ vừa làm vầng sáng sau đầu. Bạn thấy bộ đồ đó quen không?",
+  'f7.d.h': "Nhìn vào kính mũ đi.", 'f7.d.p': "Trong đó có một phi hành gia tí hon đang rơi, ngay bên chân trời sự kiện.",
+  'f7.e.h': "Vậy ra người gieo là bạn.", 'f7.e.p': "Người gieo nằm trong viên xúc xắc, viên xúc xắc nằm trong tay người gieo. Đi ra ngoài mãi, bạn lại về đúng chỗ này.",
+  'f7.f.h': "Bạn vừa rơi qua chân trời sự kiện.", 'f7.f.p': "Bạn không thấy có gì khác lạ. Nhưng với người đứng ngoài, hình ảnh của bạn chậm dần, đỏ dần, rồi mờ hẳn ngay tại đó.",
+  'f7.g.h': "Từ đây, điểm kì dị là tương lai.", 'f7.g.p': "Nó không còn là một nơi để tránh, mà là một thời khắc sắp tới. Đầu ngón tay rơi nhanh hơn vai, nên bạn bị kéo thành sợi.",
+  'f7.h.h': "Không gian mất nhịp.", 'f7.h.p': "Theo Belinski, Khalatnikov và Lifshitz, càng gần điểm kì dị, không gian càng bị kéo dài rồi ép lại theo những hướng thay đổi hỗn loạn.",
+  'f7.i.h': "Mọi lúc của bạn, cùng một lúc.", 'f7.i.p': "Phương trình của Einstein dừng lại ở đây. Từ chỗ này trở đi không ai biết có gì, nên mình đành tưởng tượng.",
+  'dice.wait': 'Khi nó còn trên không, cả sáu mặt đều đúng.', 'dice.got': 'Ra mặt {n}: {name}. Rơi vào trong để xem chuyện gì xảy ra.', 'dice.force': 'Bắt nó ra mặt {n}: {name}',
+  'f1.n': "Con quỷ của Laplace",
+  'f1.a.h': "Có một con quỷ biết hết mọi thứ.", 'f1.a.p': "Năm 1814, Laplace hình dung một trí tuệ biết vị trí và chuyển động của từng hạt trong vũ trụ. Với nó, không có gì là bất ngờ.",
+  'f1.b.h': "Nó biết bạn sắp rê chuột tới đâu.", 'f1.b.p': "Đám chỉ vàng này chỉ tuân theo ba phương trình, không chút may rủi. Vậy mà lệch một phần triệu lúc đầu là tương lai rẽ sang hướng khác.",
+  'f1.c.h': "Rồi nó nhắm mắt.", 'f1.c.p': "Cơ học lượng tử không cho ai biết chính xác cả vị trí lẫn vận tốc cùng lúc. Con quỷ mất đúng thứ nó cần.",
+  'f2.n': "Các chiều không gian cao hơn",
+  'f2.a.h': "Điểm, đường, mặt, khối. Rồi thêm một bước.", 'f2.a.p': "Kéo một khối lập phương theo hướng thứ tư, bạn được một tesseract. Thứ bạn đang thấy chỉ là cái bóng của nó.",
+  'f2.b.h': "Đây là bên trong chiều thứ tư.", 'f2.b.p': "Bốn hướng, hướng nào cũng vuông góc với ba hướng còn lại. Rê chuột để xoay cả mạng lưới.",
+  'f2.c.h': "Sáu chiều nữa có thể đang cuộn trong từng điểm.", 'f2.c.p': "Đây là lát cắt của một đa tạp Calabi–Yau, hình dạng mà lý thuyết dây cần đến. Chưa ai quan sát được những chiều này.",
+  'f3.n': "Đa vũ trụ",
+  'f3.a.h': "Mỗi lần gieo, thế giới rẽ nhánh.", 'f3.a.p': "Theo cách hiểu của Hugh Everett, xúc xắc ra đủ cả sáu mặt. Bạn chỉ đang ở nhánh thấy mặt 3.",
+  'f3.b.h': "Ở đâu đó có một Hiếu khác.", 'f3.b.p': "Mèo, người máy, thợ lặn. Mỗi bong bóng là một vũ trụ, và trong đó cũng có người đang rơi.",
+  'f3.c.h': "Nhiều đến mức đếm không xuể.", 'f3.c.p': "Lý thuyết dây gợi ý khoảng 10⁵⁰⁰ kiểu vũ trụ khác nhau. Bạn sắp rơi trở lại đúng một cái.",
+  'f4.n': "Khu rừng đen",
+  'f4.a.h': "Vũ trụ là một khu rừng đen.", 'f4.a.p': "Trong tiểu thuyết của Lưu Từ Hân, mỗi nền văn minh là một thợ săn bước đi thật khẽ. Rê chuột để soi đèn. Có thứ đang nhìn lại bạn.",
+  'f4.b.h': "Đừng lên tiếng.", 'f4.b.p': "Ai để lộ vị trí sẽ bị xóa sổ trước. Bấm vào khoảng trống để gửi đi một tín hiệu, nếu bạn dám.",
+  'f4.c.h': "Rồi không gian mất đi một chiều.", 'f4.c.p': "Đòn đánh cuối cùng ép mọi thứ xuống mặt phẳng, thành một bức tranh không có bề dày.",
+  'f5.n': "Sự sống gốc silic",
+  'f5.a.h': "Nếu sự sống không chọn carbon thì sao?", 'f5.a.p': "Silic nằm ngay dưới carbon trong bảng tuần hoàn và cũng nối được bốn liên kết. Đây là cách các nguyên tử của nó đứng cạnh nhau.",
+  'f5.b.h': "Một sinh vật nghĩ bằng ánh sáng.", 'f5.b.p': "Nó lớn lên như thạch anh, và một ý nghĩ có thể kéo dài cả thế kỷ. Đây là tưởng tượng: chưa ai tìm thấy sinh vật nào như vậy.",
+  'f5.c.h': "Hoặc chính chúng ta đang nuôi nó.", 'f5.c.p': "Thành phố này là một con chip. Chiếc máy bạn đang dùng để đọc dòng này cũng làm từ silic.",
+  'f6.n': "Phân rã chân không",
+  'f6.a.h': "Có thể vũ trụ đang nằm nhầm đáy.", 'f6.a.p': "Nếu chân không của chúng ta chỉ là một thung lũng tạm, một cú nhảy lượng tử có thể đưa nó xuống đáy thật. Không có lần gieo nào lớn hơn thế.",
+  'f6.b.h': "Sẽ không ai kịp nhìn thấy nó.", 'f6.b.p': "Bong bóng chân không mới nở ra gần bằng tốc độ ánh sáng. Tin báo và tận thế tới cùng một lúc.",
+  'f6.c.h': "Bên trong, vật lý đã khác.", 'f6.c.p': "Hằng số khác, lực khác, có thể chẳng còn nguyên tử nào. Rồi tất cả co lại về một điểm.",
   'mv.fall': 'Hiếu, vũ trụ này', 'mv.fallText': 'Ơ, về nhà rồi. Mà vẫn đang rơi.',
   'mv.cat': 'Hiếu, vũ trụ loài mèo', 'mv.catText': 'Hộp nào cũng chui vào. Hố đen cũng là một cái hộp.',
   'mv.bones': 'Hiếu, vũ trụ cũ kỹ', 'mv.bonesText': 'Chờ build xong từ thời Big Bang trước.',
@@ -41,12 +82,12 @@ const t = (k, v = {}) => (words[k] ?? VI[k] ?? k).replace(/\{(\w+)\}/g, (_, n) =
 const num = (v, d = 0) => v.toLocaleString(root.lang === 'en' ? 'en-US' : 'vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /* ---------- measures ---------- */
-const hero = $('.hero'), fall = $('#fall'), work = $('#work'), stack = $('#stack'), bang = $('#bang');
+const hero = $('.hero'), fall = $('#fall'), work = $('#work'), stack = $('#stack'), bang = $('#bang'), merge = $('#merge'), diceAt = $('#dice'), fateAt = $('#fate');
 let vw = 1, vh = 1, at = {};
 function measure() {
   vw = root.clientWidth; vh = innerHeight;
   const top = (e) => Math.round(e.getBoundingClientRect().top + scrollY);
-  at = { fall: top(fall), work: top(work), stack: top(stack), bang: top(bang), end: Math.max(1, root.scrollHeight - vh) };
+  at = { fall: top(fall), work: top(work), stack: top(stack), merge: top(merge), dice: top(diceAt), fate: top(fateAt), bang: top(bang), end: Math.max(1, root.scrollHeight - vh) };
   space?.resize(vw, vh, devicePixelRatio || 1);
   if (vw !== living.w || vh !== living.h) { living.w = vw; living.h = vh; living.resize(vw, vh, devicePixelRatio || 1); }
   dirty = true;
@@ -79,7 +120,12 @@ function holePx() {
 const lerp2 = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
 const starC = () => (small() ? { c: [.1, .5], zoom: .8 } : { c: [Math.min(.5, vw / vh * .24), .02], zoom: 1 });
 const px = ({ c, zoom }) => { const m = Math.min(vw, vh); return { x: vw / 2 + c[0] * m, y: vh / 2 - c[1] * m, zoom }; };
-const bangP = (y) => clamp((y - at.bang + vh * .05) / Math.max(1, at.end - at.bang - vh * .1));
+// the ending pauses at one moment, just after the blast, while the first light and the web have their turn
+const HOLD = .25, SPAN = 1780, OWN = 680, MEET = 700, PAUSE = SPAN - OWN;
+const endP = (y) => clamp((y - at.bang + vh * .05) / Math.max(1, at.end - at.bang - vh * .1)) * SPAN;
+const bangP = (y) => { const u = endP(y), h = HOLD * OWN; return u < h ? u / OWN : u < h + PAUSE ? HOLD : (u - PAUSE) / OWN; };
+// first whoever is there, then the light
+const godP = (y) => clamp((endP(y) - HOLD * OWN) / MEET), eraP = (y) => clamp((endP(y) - HOLD * OWN - MEET) / (PAUSE - MEET));
 // the blast is in the middle of everything; once it is only a galaxy, it moves aside for the words
 function bangC(b) {
   const rest = small() ? { c: [0, .24], zoom: .8 } : { c: [-Math.min(.5, vw / vh * .24), .04], zoom: 1 }, k = smooth((b - .73) / .14);
@@ -90,11 +136,52 @@ const throat = (p) => [.10 * Math.sin(p * 9 + clock * .11) + ptr.x * vw / 2 / Ma
 
 /* One unbroken shot: the wormhole opens inside the dark of the hole, the neutron star is first seen
    through its far end, and the star shrinks to the point that everything comes out of. */
+// the second star: how close, how fast, and what is left
+let orbit = 0;
+function pairAt(y) {
+  const run = Math.max(1, at.dice - vh - at.merge), come = clamp((y - at.merge + vh * .9) / (vh * .9)), tau = clamp((y - at.merge) / (run * .78)), after = clamp((y - at.merge - run * .78) / (run * .22 + vh * .3));
+  const near = Math.pow(1 - tau, .36), sep = mix(2.4, .66, 1 - (1 - come) ** 2) * near, on = smooth(come * 1.25);
+  // closer means faster, by Kepler; held to a pace that is kind to the eyes
+  return { come, tau, after, sep, on, pace: Math.min(7.5, 1.05 * Math.pow(Math.max(1 - tau, .001), -.375)) * (tau < 1 ? 1 : 0), h: tau < 1 ? on * .034 * Math.min(1, .17 / (sep + .08)) : 0 };
+}
+/* The die. Four scenes on one stretch of scroll: every throw at once, an electron, two slits, and a throw of your own. */
+const die = createDie();
+// it holds together until there is something to show for it
+die.may = () => !space || (space.has(14) && space.has(15));
+const diceP = (y) => clamp((y - at.dice + vh * .22) / Math.max(1, at.fate - at.dice - vh * .02));
+const fateP = (y) => clamp((y - at.fate + vh * .20) / Math.max(1, at.bang - at.fate)), fate = createFate($('#life'));
+const IN = .585;
+function fateShot(f, a, L, S) {
+  const n = die.n || 1, k = smooth(f / .09) * (1 - smooth((f - .86) / .08)), rest = small() ? { c: [0, .17], zoom: n > 4 ? .8 : .62 } : { c: [Math.min(.22, vw / vh * .10), .03], zoom: 1 };
+  const c = lerp2([0, 0], rest.c, k), zoom = mix(1, rest.zoom, k), st = fate.state(n, f, clock);
+  if (n < 7) { L.push({ i: 5 + n, p: f, a, c, zoom, ...st }); S.cast = { n, p: f, c, zoom, ...st }; }
+  else {
+    // the long one: outward through five scenes, and then in, through the middle of the last of them
+    const p = Math.min(.92, f / IN * .92), u = clamp((f - IN) / (1 - IN)), open = clamp(u / .07), later = span(p, .395, .435);
+    if (open < 1) { if (later < 1) L.push({ i: 15, p, a, c, zoom, ...st }); if (later > 0) L.push({ i: 12, p, a: a * later, c, zoom, ...st }); }
+    if (u > 0) L.push({ i: 16, p: u, a, c, zoom: mix(zoom, 1, .5), iris: open < 1 ? [...c, .01 + 2.6 * open ** 2.2] : [0, 0, 9], ...st });
+    S.cast = u > .04 ? { n: 8, p: u, c, zoom: mix(zoom, 1, .5), ...st } : { n, p, c, zoom, ...st }; S.pov = u;
+  }
+  S.focus = c; S.fate = { n, f, c, zoom };
+}
+let peek = 0;
+const span = (v, a, b) => smooth((v - a) / (b - a));
+function diceC(d) { const dive = clamp((d - .9) / .1), rest = small() ? { c: [0, .2], zoom: .62 } : { c: [Math.min(.46, vw / vh * .22), 0], zoom: 1 }; return { c: lerp2(rest.c, [0, 0], smooth(dive * 1.4)), zoom: mix(rest.zoom, 1, smooth(dive * 1.4)), dive }; }
+function dieShot(d, a, L, S) {
+  const { c, zoom, dive } = diceC(d), table = span(d, .755, .79), back = span(d, .69, .77);
+  const cube = 1 - span(d, .235, .33) * (1 - back), orbital = clamp((d - .31) / .16) * 2, slits = span(d, .475, .53) * (1 - span(d, .685, .74)), n = clamp((d - .515) / .14) ** 2.4;
+  const v = { ...die.view(dive, table), act: [span(d, 0, .05) * (1 - span(d, .235, .285)) + span(d, .745, .785), span(d, .02, .08) * (1 - span(d, .22, .28)) + (die.thrown() ? 0 : span(d, .73, .765) * .7), table, slits], hit: [die.hitAge, die.hitPow, dive], peek, crack: d > .74 ? die.crack() : [0, -1] };
+  const cr = v.crack;
+  L.push({ i: cr[1] >= 0 ? 14 : cr[0] > 0 && space?.has(13) ? 13 : 5, p: d, a: a * (1 - span(d, .985, 1)), c, zoom, die: v });
+  S.quanta = { c, zoom, die: v, q: [cube, orbital, slits, n], show: a * span(d, .225, .275) * (1 - span(d, .755, .80)) };
+  S.focus = c; S.dice = { c, zoom };
+}
+const e0 = eraP;
 function shot(y) {
-  const L = [], w0 = at.work - vh, s0 = at.stack - vh * .95, b0 = at.bang - vh * .6;
-  const kW = clamp((y - w0 + vh * .25) / (vh * .95)), kS = clamp((y - s0) / vh), kC = clamp((y - b0) / (vh * .5)), aB = smooth((y - b0 - vh * .38) / (vh * .14));
+  const L = [], w0 = at.work - vh, s0 = at.stack - vh * .95, b0 = at.dice - vh * .6, b1 = at.bang - vh * .22;
+  const kW = clamp((y - w0 + vh * .25) / (vh * .95)), kS = clamp((y - s0) / vh), kC = clamp((y - b0) / (vh * .5)), aD = smooth((y - b0 - vh * .38) / (vh * .14)), aF = smooth((y - at.fate + vh * .22) / (vh * .14)), aB = smooth((y - b1) / (vh * .14));
   const S = { L, focus: [0, 0], warp: 0, tint: 1, b: bangP(y), star: null, bang: null, in: [0, 0, 0, 0] };
-  if (kW < 1) { const h = holeAt(holeP()); L.push({ i: 0, p: holeP(), a: 1, ...h }); S.focus = lerp2(h.c, [0, 0], kW); S.tint = kW; }
+  if (kW < 1) { const h = holeAt(holeP()); if (holeP() < 1) L.push({ i: 0, p: holeP(), a: 1, ...h }); S.focus = lerp2(h.c, [0, 0], kW); S.tint = kW; }
   const wp = clamp((y - w0) / (s0 - w0)), z = small() ? .8 : 1;
   if (kW > 0 && kS < 1) {
     const mouth = mix(.035, .085, wp ** 3) * 22 ** kS, c = throat(wp);
@@ -102,21 +189,32 @@ function shot(y) {
     if (kW >= 1) S.focus = c;
     if (kS > 0) S.gate = { c, r: mouth * z };
   }
-  if (kS > 0 && aB < 1) {
+  if (kS > 0 && aD < 1) {
     const f = starC(), k = kS ** 1.6, from = S.gate ? S.gate.c : f.c, c = lerp2(lerp2(from, f.c, smooth(kS)), [0, 0], smooth(kC));
+    const pr = S.pair = pairAt(y);
+    if (pr.on > 0) { const q = lerp2(c, [0, small() ? .12 : .06], smooth(pr.come) * (1 - smooth(kC))); c[0] = q[0]; c[1] = q[1]; }
     S.star = { c, zoom: f.zoom * mix(.07, 1, k) * Math.max(.012, (1 - kC) ** 2.2) };
-    L.push({ i: 2, p: clamp((y - s0) / (b0 - s0)), a: 1, ...S.star, iris: S.gate ? [...S.gate.c, S.gate.r] : [0, 0, 9] });
+    L.push({ i: 2, p: clamp((y - s0) / (b0 - s0)), a: 1, ...S.star, pair: [pr.on, pr.sep, orbit, pr.after], iris: S.gate ? [...S.gate.c, S.gate.r] : [0, 0, 9] });
     S.focus = c;
   }
+  S.d = diceP(y);
+  if (aD > 0 && aF < 1) dieShot(S.d, aD, L, S);
+  if (aF > 0 && aB < 1) fateShot(fateP(y), aF, L, S);
   if (aB > 0) {
     const b = S.b, word = smooth((b - .5) / .1) * (1 - smooth((b - .74) / .1));
     S.bang = bangC(b);
-    L.push({ i: 3, p: b < .3 ? b / .3 * .5 : .5 + clamp((b - .3) / .25) * .5, a: aB * (1 - word * .62), ...S.bang });
+    const u = godP(y), meet = u >= 1 ? 1 - smooth(e0(y) / .1) : smooth(u / .055), e = S.e = eraP(y), first = smooth(e / .1) * (1 - smooth((e - .5) / .2)), under = e < .1 ? (meet >= 1 ? 0 : u >= 1 ? 1 - smooth(e / .1) : 1) : e < 1 ? 0 : smooth((b - HOLD) / .2);
+    if (under > 0) L.push({ i: 3, p: b < .3 ? b / .3 * .5 : .5 + clamp((b - .3) / .25) * .5, a: aB * under * (1 - word * .62), ...S.bang });
+    if (meet > 0 && u > 0 && e < .1) {
+      const g = S.god = { u, a: meet, c: [0, small() ? .10 : .05], zoom: small() ? .62 : 1 };
+      L.push({ i: 17, p: u, a: aB * meet, c: g.c, zoom: g.zoom }); if (u < 1) S.cast = { n: 9, p: u, c: g.c, zoom: g.zoom, fx: [0, 0, 0, 0] };
+    }
+    if (first > 0) L.push({ i: 4, p: e, a: first, ...S.bang });
     S.focus = S.bang.c; S.tint = 0;
-    S.sparks = { b, ...S.bang };
+    if (S.god && S.god.a >= 1) { S.focus = S.god.c; } else S.sparks = { b, e: Math.max(e, S.god && u < 1 ? .1 * S.god.a : 0), ...S.bang };
   }
   const bell = (c, w) => Math.exp(-(((y - c) / w) ** 2));
-  S.warp = bell(w0 + vh * .28, vh * .3) * .9 + bell(s0 + vh * .55, vh * .27) * .7 + bell(b0 + vh * .36, vh * .16) * .6;
+  S.warp = bell(w0 + vh * .28, vh * .3) * .9 + bell(s0 + vh * .55, vh * .27) * .7 + bell(b0 + vh * .36, vh * .16) * .6 + (S.pov ? .55 * smooth(S.pov / .03) * (1 - smooth((S.pov - .05) / .08)) + .22 * smooth((S.pov - .3) / .3) : 0);
   S.in = [1 - kW, clamp(kW * 1.5 - .5) * (1 - kS), clamp(kS * 2 - 1) * (1 - kC), aB];
   return S;
 }
@@ -147,7 +245,7 @@ function showClock(y, dt) {
 let yoursAt = 0;
 
 function placeAstro(y) {
-  const box = astro.offsetWidth, k = clamp((y - vh * .1) / (vh * 1.3)), go = k * k, h = holePx();
+  const box = astroW, k = clamp((y - vh * .1) / (vh * 1.3)), go = k * k, h = holePx();
   const m = Math.min(vw, vh), bob = still() ? 0 : Math.sin(clock * .8) * 14 + Math.sin(clock * 1.9) * 4, sway = still() ? 0 : Math.sin(clock * .53) * .13 + Math.sin(clock * 1.27) * .04;
   // now and then the tide gives him a tug
   const beat = still() ? 0 : Math.pow(Math.max(0, Math.sin(clock * .72)), 24);
@@ -186,6 +284,17 @@ function stretchName(y) {
   spans.forEach((s, i) => s.style.setProperty('--w', `${w[i]}%`));
 }
 
+// touch the page only when something is different
+const shade = $('.shade'), seenStyle = new Map();
+function put(style, key, v) {
+  let m = seenStyle.get(style);
+  if (!m) seenStyle.set(style, m = {});
+  if (m[key] === v) return;
+  m[key] = v;
+  if (key[0] === '-') style.setProperty(key, v); else style[key] = v;
+}
+// the light you search with; it wanders by itself until you take it
+const torchAt = (m) => lerp2([Math.sin(clock * .37) * vw / m * .34, Math.sin(clock * .53) * vh / m * .26], [ptr.x * vw / 2 / m, ptr.y * vh / 2 / m], ptr.mass);
 function page(y, dt) {
   placeAstro(y);
   stretchName(y);
@@ -193,8 +302,24 @@ function page(y, dt) {
   gather(y);
   // a veil while there is a lot to read, lifted where there is a lot to see
   const reading = smooth((y - at.work + vh * .1) / (vh * .7)) * (1 - smooth((y - at.stack + vh * 1.1) / (vh * .5)));
-  root.style.setProperty('--dim', (reading * .34).toFixed(3));
+  put(shade.style, 'opacity', (reading * .34).toFixed(3));
+  if (y > at.fate - vh && y < at.bang + vh) {
+    const f = fateP(y); tell();
+    TALES.forEach(([el], i) => { const [a, z] = (die.n === 7 ? LONG_TALE : TALE)[i] || [2, 3], k = span(f, a, a + .03) * (1 - span(f, z - .03, z)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); });
+  }
+  if (y > at.dice - vh && y < at.fate + vh) {
+    const d = diceP(y);
+    ACTS.forEach(([el, a, z]) => { const k = span(d, a, a + .025) * (1 - span(d, z - .025, z)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); });
+    rolling(d > .035 && d < .24);
+  }
+  if (y > at.merge - vh && y < at.dice) {
+    const q = pairAt(y), h = still() ? 0 : q.h * Math.cos(2 * orbit);
+    put(mergePin.style, 'transform', h ? `scale(${(1 + h * 1.5).toFixed(4)},${(1 - h * 1.5).toFixed(4)})` : '');
+    put(chirp.style, 'clipPath', `inset(-20% ${(100 - (q.tau * .9 + q.after * .1) * 100).toFixed(1)}% -20% 0)`);
+  }
   if (y > at.bang - vh) {
+    const e = eraP(y), show = (el, a, z) => { const k = smooth((e - a) / .06) * (1 - smooth((e - z) / .05)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); };
+    show(era1, .14, .42); const g = godP(y), nd = mix(3 + 9 * clamp((g - .03) / .57), 3, smooth((g - .68) / .11)), nt = `N = ${Math.round(nd)}`; if (dimsAt.textContent !== nt) dimsAt.textContent = nt; put(dimsAt.style, 'opacity', (span(g, .05, .08) * (1 - span(g, .87, .90))).toFixed(3)); GOD.forEach((el, i) => { const [a, z] = [[.07, .30], [.38, .62], [.74, .87]][i], k = span(g, a, a + .035) * (1 - span(g, z, z + .035)); put(el.style, 'opacity', k.toFixed(3)); put(el.style, 'visibility', k > .02 ? 'visible' : 'hidden'); }); show(era2, .62, .95);
     const b = bangP(y), d = smooth((b - .85) / .06);
     bang.style.setProperty('--hush', (smooth((b - .008) / .02) * (1 - smooth((b - .088) / .01))).toFixed(3));
     bang.style.setProperty('--dawn', d.toFixed(3));
@@ -204,6 +329,7 @@ function page(y, dt) {
   }
   for (const f of floats) {
     if (!f.near) continue;
+    if (f.doll === undefined) f.doll = puppet(f.el, POSES[f.brace ? 'brace' : 'dive']);
     const mid = f.home - y - vh / 2;
     let sway = still() ? 0 : Math.sin(clock * .6 + f.seed) * 20, side = still() ? 0 : Math.cos(clock * .43 + f.seed) * 16, roll = still() ? 0 : f.junk ? clock * (f.seed % 2 > 1 ? 9 : -7) : Math.sin(clock * .5 + f.seed) * 6;
     if (f.brace && !still()) {
@@ -224,26 +350,82 @@ function page(y, dt) {
     f.el.style.transform = `translate3d(${(side + fx).toFixed(1)}px,${((still() ? 0 : mid * f.depth + sway) + fy).toFixed(1)}px,0) scale(${size.toFixed(3)}) rotate(${(still() ? f.lean : f.lean + mid * f.spin + roll).toFixed(2)}deg)`;
   }
   // which leg of the journey, and how far along it
-  const legs = [0, at.work - vh * .5, at.stack - vh * .5, at.bang, at.end];
+  const legs = [0, at.work - vh * .5, at.stack - vh * .5, at.dice - vh * .3, at.bang, at.end];
   let leg = 0;
-  while (leg < 3 && y >= legs[leg + 1]) leg++;
-  const along = leg === 3 ? 3 : leg + clamp((y - legs[leg]) / (legs[leg + 1] - legs[leg]));
-  me.style.transform = `translate3d(0,${(along / 3 * me.parentElement.clientHeight).toFixed(1)}px,0)`;
-  if (marks.leg !== leg) { marks.leg = leg; marks.forEach((m, i) => m.classList.toggle('on', i === leg)); document.body.dataset.c = ['hole', 'worm', 'star', 'bang'][leg]; }
+  while (leg < 4 && y >= legs[leg + 1]) leg++;
+  const along = leg === 4 ? 4 : leg + clamp((y - legs[leg]) / (legs[leg + 1] - legs[leg]));
+  me.style.transform = `translate3d(0,${(along / 4 * routeH).toFixed(1)}px,0)`;
+  if (marks.leg !== leg) { marks.leg = leg; marks.forEach((m, i) => m.classList.toggle('on', i === leg)); document.body.dataset.c = ['hole', 'worm', 'star', 'dice', 'bang'][leg]; }
 }
 floats.forEach((el, i) => { floats[i] = { el, depth: +el.dataset.depth, spin: +(el.dataset.spin || .012), lean: +(el.dataset.lean || 0), seed: i * 1.9, junk: el.classList.contains('junk'), brace: el.classList.contains('brace'), home: 0, homeX: 0, near: false, doll: null }; });
 const nearby = new IntersectionObserver((es) => es.forEach((e) => { const f = floats.find((v) => v.el === e.target); f.near = e.isIntersecting; dirty = true; }), { rootMargin: '60% 0px' });
 floats.forEach((f) => nearby.observe(f.el));
+const ACTS = [[$('#act1'), .03, .245], [$('#act2'), .29, .475], [$('#act3'), .515, .70], [$('#act4'), .75, .925]], got = $('#got'), again = $('#again');
+// the letters of the question are thrown too
+let rolled = false;
+function rolling(v) {
+  if (v === rolled) return;
+  rolled = v;
+  $$('#h-dice .l').forEach((l, i) => { l.style.setProperty('--d', `${(i * 28 + Math.random() * 160).toFixed(0)}ms`); l.style.setProperty('--r', `${(Math.random() < .5 ? -1 : 1) * (2 + Math.floor(Math.random() * 3)) * 360}deg`); });
+  $('#act1').classList.toggle('rolling', v);
+}
+const TALES = $$('.tale').map((el) => [el]), TALE = [[.05, .335], [.38, .645], [.69, .93]], LONG_TALE = [[.032, .130], [.149, .251], [.286, .385], [.423, .499], [.521, .582], [.612, .680], [.697, .758], [.780, .838], [.862, .910]];
+let told = '';
+function tell() {
+  const n = die.n || 1, key = n + root.lang; if (key === told) return; told = key;
+  TALES.slice(0, n === 7 ? 9 : 3).forEach(([el], i) => { el.children[0].textContent = t(`f${n}.${'abcdefghi'[i]}.h`); el.children[1].textContent = t(`f${n}.${'abcdefghi'[i]}.p`); });
+}
+const faces = $('#faces'), PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+FACES.forEach((n) => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', innerHTML: `<svg viewBox="0 0 30 30" aria-hidden="true">${PIPS[n].map((i) => `<circle cx="${7 + i % 3 * 8}" cy="${7 + Math.floor(i / 3) * 8}" r="2.6"/>`).join('')}</svg>` });
+  b.onclick = () => toss(n);
+  faces.append(b);
+});
+function nameFaces() { [...faces.children].forEach((b, i) => { b.setAttribute('aria-label', t('dice.force', { n: i + 1, name: t(`f${i + 1}.n`) })); b.title = t(`f${i + 1}.n`); }); }
+let tossed = 0, sworn = false;
+// it can be thrown again before it has landed. It does not like that.
+function toss(face) {
+  if (performance.now() - tossed < 140) return;
+  tossed = performance.now(); dirty = true;
+  if (die.broken) { if (face) return; die.mend(); die.throw(still()); } else die.toss(still(), face);
+  fate.ready(die.n);
+  if (die.toll > 0 && !sworn && space) {               // only those who go looking for it pay for it
+    sworn = true;
+    const img = new Image(); img.src = 'img/astro-wonder.webp';
+    img.decode().then(() => { space.sit(img); let todo = [14, 15, 13, 12, 16]; const look = () => { todo = todo.filter((i) => !space.warm(i)); if (todo.length) setTimeout(look, 60); }; look(); }, () => { sworn = false; });
+  }
+}
+let gotWas = '', whole = true;
+function say() {
+  if (whole === die.broken) { whole = !die.broken; fateAt.classList.toggle('grand', die.broken); measure(); gotWas = ''; }
+  const s = die.broken ? t('dice.broken') : die.toll > 2 ? t(`dice.t${die.toll}`) : die.done ? t('dice.got', { n: die.n, name: t(`f${die.n}.n`) }) : t('dice.wait'), key = s + die.done + die.n;
+  if (key === gotWas) return;
+  gotWas = key; if (got.textContent !== s) got.textContent = s;
+  again.textContent = t(die.broken ? 'dice.mend' : 'dice.again');
+  [...faces.children].forEach((b, i) => { b.disabled = die.broken; b.setAttribute('aria-pressed', String(die.done && die.n === i + 1)); });
+  tell();
+}
+again.onclick = () => toss();
+const GOD = $$('.god'), dimsAt = $('#dims'), mergePin = $('.merge .pin'), chirp = $('#chirp'), era1 = $('#era1'), era2 = $('#era2'), grow = $('#grow');
+{ // what a detector on the ground would draw
+  let d = '';
+  for (let i = 0; i <= 1400; i++) { const x = i / 1400, u = x / .9, left = Math.max(1 - u, .0012), a = u < 1 ? 9 * Math.pow(left, -.25) : 50 * Math.exp(-(u - 1) * 62), ph = u < 1 ? -150 * Math.pow(left, .625) : (u - 1) * 900; d += `${i ? 'L' : 'M'}${(x * 600).toFixed(1)} ${(60 - Math.min(a, 52) * Math.cos(ph)).toFixed(1)}`; }
+  chirp.setAttribute('d', d);
+}
+let astroW = 1, routeH = 1;
 function homes() {
+  astroW = astro.offsetWidth; routeH = me.parentElement.clientHeight;
   floats.forEach((f) => { f.el.style.transform = 'none'; const b = f.el.getBoundingClientRect(); f.home = b.top + scrollY + b.height / 2; f.homeX = b.left + b.width / 2; });
   Object.values(flocks).forEach((g) => g.measure());
-  cards.forEach((c) => { let e = c.el, y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } c.top = y; c.h = c.el.offsetHeight; });
+  [hWork, hMid, hStack].forEach((e) => tops.set(e, topOf(e)));
+  cards.forEach((c) => { c.top = topOf(c.el); c.h = c.el.offsetHeight; });
   dirty = true;
 }
 
 /* ---------- he moves ---------- */
-const dolls = { fall: puppet(astro, POSES.fall), wonder: puppet($('.wonder'), POSES.wonder) };
-floats.forEach((f) => { if (f.brace) f.doll = puppet(f.el, POSES.brace); else if (f.el.classList.contains('dive')) f.doll = puppet(f.el, POSES.dive); });
+// each one is set up only as you get near it
+const dolls = { fall: puppet(astro, POSES.fall) };
+floats.forEach((f) => { if (!f.junk) f.doll = undefined; });
 const flare = () => { const a = clock - gulpAt; return a < 3 ? gulpSize * Math.min(1, a * 8) * Math.exp(-a * 2.2) : 0; };
 
 /* ---------- words fall, and arrive ---------- */
@@ -258,7 +440,7 @@ const flocks = {
   hush: flock(() => letters('.hush'), { root: () => inBang, swirl: 3 }),
   dawn: flock(() => [...letters('#h-bang'), ...wordsIn('.dawn>div>p[data-t]'), ...$$('.dawn .btn')], { root: () => inBang, swirl: .9, spread: .7 }),
 };
-const SPLIT = [['#h-fall', 1], ['.fall-copy>p', 0], ['.lede', 0], ['#h-work', 1], ['.mid', 1], ['#h-stack', 1], ['.hush', 1], ['#h-bang', 1], ['.dawn>div>p[data-t]', 0]];
+const SPLIT = [['#h-fall', 1], ['.fall-copy>p', 0], ['.lede', 0], ['#h-work', 1], ['.mid', 1], ['#h-dice', 1], ['#h-stack', 1], ['.hush', 1], ['#h-bang', 1], ['.dawn>div>p[data-t]', 0]];
 const cards = [...$$('.feat'), $('.trio')].map((el) => ({ el, top: 0, h: 0, was: '' }));
 function gather(y) {
   const calm = still(), h = holePx(), mid = [vw / 2, vh / 2];
@@ -266,15 +448,16 @@ function gather(y) {
   if (y > at.fall - vh && y < at.work) {
     const fp = clamp((y - at.fall) / (at.work - vh - at.fall)), k = calm ? 0 : Math.max(1 - clamp((y - at.fall + vh * .75) / (vh * .7)), clamp((fp - .70) / .24));
     flocks.fall.set(k, h.x, h.y, 0, Math.max(0, at.fall - y) - Math.max(0, y - at.work + vh), clock, calm);
-    fall.style.setProperty('--veil', (1 - clamp(k * 1.4)).toFixed(3));
+    put(fall.style, '--veil', (1 - clamp(k * 1.4)).toFixed(3));
   }
   const S = now3;
   // arriving out of the tunnel, letter by letter, as their line comes up the screen
-  const come = (g, e, p) => { const top = e.getBoundingClientRect().top; if (top > -vh * .6 && top < vh * 1.3) g.set(calm ? 0 : Math.max(1 - clamp((vh * 1.02 - top) / (vh * .5)), clamp((-top + vh * .10) / (vh * .3)) * .9), p[0], p[1], 0, -y, clock, calm); };
-  come(flocks.work, $('#h-work'), mid); come(flocks.mid, $('.mid'), mid);
+  const come = (g, e, p) => { const top = tops.get(e) - y; if (top > -vh * .6 && top < vh * 1.3) g.set(calm ? 0 : Math.max(1 - clamp((vh * 1.02 - top) / (vh * .5)), clamp((-top + vh * .10) / (vh * .3)) * .9), p[0], p[1], 0, -y, clock, calm); };
+  come(flocks.work, hWork, mid); come(flocks.mid, hMid, mid);
   const sc = S?.star ? px(S.star) : { x: mid[0], y: mid[1] };
-  come(flocks.stack, $('#h-stack'), [sc.x, sc.y]);
+  come(flocks.stack, hStack, [sc.x, sc.y]);
   if (y > at.bang - vh) {
+    if (dolls.wonder === undefined) dolls.wonder = puppet($('.wonder'), POSES.wonder);
     const b = bangP(y), c = px(bangC(b));
     flocks.hush.set(calm ? 0 : clamp((b - .045) / .05), c.x, c.y, 0, 0, clock, calm);
     flocks.dawn.set(calm ? 0 : 1 - clamp((b - .855) / .115), c.x, c.y, 0, 0, clock, calm);
@@ -290,9 +473,12 @@ function gather(y) {
   }
 }
 let now3 = null;
+const hWork = $('#h-work'), hMid = $('.mid'), hStack = $('#h-stack'), tops = new Map();
+const topOf = (e) => { let y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; };
 
 /* ---------- one clock for everything ---------- */
-let rush = 0, last = 0, lastY = -1, slow = 0, frames = 0, asleep = false;
+const last_ = createLast({ box: $('#last'), still, allowed: () => !root.classList.contains('loading') });
+let since = 0, nextCount = 0, easy = 0, falls = 0, rush = 0, last = 0, lastY = -1, slow = 0, frames = 0, asleep = false;
 function tick(now) {
   if (document.hidden) { asleep = true; return; }
   requestAnimationFrame(tick);
@@ -303,7 +489,30 @@ function tick(now) {
   if (!still()) clock += dt;
   const k = 1 - Math.exp(-dt * 5);
   ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; ptr.mass += (ptr.want - ptr.mass) * k;
+  // everything can end, if it is left alone for long enough
+  const gone = last_.tick(dt);
+  music.hold(gone >= 1);
+  if (gone >= 1) { lastY = y; return; }
+  { // the die keeps its own time, and falls when you get there
+    const d = diceP(y);
+    if (d > 0 && d < 1) {
+      if (d > .785 && !die.thrown()) { die.throw(still()); fate.ready(die.n); } else if (d < .74 && die.thrown()) die.reset();
+      if (die.step(still() ? 0 : dt * (1 + 9 * diceC(d).dive), clock)) { const s = px(diceC(d)); if (die.hitPow > .3) ripple(s.x, s.y); }
+      const m = Math.min(vw, vh), q = diceC(d), sx = (ptr.x * vw / 2 / m - q.c[0]) / q.zoom, sy = (ptr.y * vh / 2 / m - q.c[1]) / q.zoom;
+      peek += ((ptr.want && d > .5 && d < .72 && Math.abs(sx) < .24 && Math.abs(sy - SLIT.top) < .12 ? 1 : 0) - peek) * (1 - Math.exp(-dt * 6));
+      if (diceC(d).dive > .6) die.peeked();
+      say();
+    } else if (d >= 1 && !die.thrown()) { die.throw(true); fate.ready(die.n); die.step(0, clock); }
+  }
+  const shake = still() ? 0 : die.hitPow * Math.exp(-die.hitAge * 7) * Math.sin(die.hitAge * 46);
   now3 = shot(y);
+  if (now3.pair && !still()) orbit += dt * now3.pair.pace;
+  // stand still at the end and space goes on growing without you
+  const settled = !still() && now3.b > .96;
+  since = settled && Math.abs(y - lastY) < 1 ? since + dt : since * Math.exp(-dt * 4);
+  if (!settled && since < .01) since = 0;
+  put(grow.style, 'opacity', smooth((since - 2.5) / 1.5).toFixed(2));
+  if (since > 2 && clock > nextCount) { nextCount = clock + .1; grow.textContent = t('grow.say', { n: num(Math.round(since * 21.47) * 100) }); }
   page(y, dt);
   const S = now3;
   if (!still()) {
@@ -312,22 +521,29 @@ function tick(now) {
     const hp = holeP();
     rush += (Math.min(1.2, Math.abs(y - lastY) / Math.max(dt, .008) / 2600) - rush) * k;
     living.draw(dt, clock, {
-      hole: S.in[0] * (1 - smooth((hp - .35) / .3)), worm: S.in[1], star: S.in[2], bang: S.in[3] * smooth((S.b - .84) / .1), rush,
+      hole: S.in[0] * (1 - smooth((hp - .35) / .3)), worm: S.in[1], star: S.in[2] * (1 - (S.pair?.on || 0)), bang: S.in[3] * smooth((S.b - .84) / .1), rush,
       holeAt: holePx(), reach: 17 / mix(17, 1.7, Math.pow(hp, .88)) * holeAt(hp).zoom, starAt: px(S.star || starC()), bangAt: px(bangC(S.b)),
     });
   } else living.clear();
+  if (S.god && S.god.u < .8) { const u = S.god.u, m = Math.min(vw, vh), q = px(S.god), k = smooth((u - .06) / .34); fate.pilgrim(q.x + m * mix(.20, .02, k) * q.zoom, q.y + m * mix(.30, .13, k), m * mix(.13, .022, k), S.god.a * smooth((u - .04) / .05) * (1 - smooth((u - .34) / .08)), clock); }
+  if (S.fate) { const q = px(S.fate); fate.draw(S.fate.n, S.fate.f, clock, { x: q.x, y: q.y, m: Math.min(vw, vh) * q.zoom, ptr: ptr.want ? [(ptr.tx + 1) / 2 * vw, (1 - ptr.ty) / 2 * vh] : null, calm: still() }); }
   if (space) {
     const m = Math.min(vw, vh);
     space.draw(S.L, {
+      age: 1 - Math.exp(-since / 18), torch: torchAt(m), seed: die.seed, quanta: S.quanta, cast: S.cast,
+      gw: S.dice ? [shake * .035, Math.abs(shake) * .035] : S.pair && !still() ? [S.pair.h * Math.cos(2 * orbit), S.pair.h] : [0, 0],
       sparks: S.sparks, focus: S.focus, warp: still() ? 0 : S.warp, tint: S.tint, vel: still() ? 0 : rush,
       t: clock, m: [ptr.x * vw / 2 / m, ptr.y * vh / 2 / m], mass: still() ? 0 : ptr.mass,
       wave: [wave.x, wave.y, still() ? 99 : clock - wave.at], gulp: still() ? 0 : flare(),
     });
     // learn whether this machine keeps up; the first second is only loading
-    if (++frames > 60 && gap < 200) { slow = slow * .96 + (gap > 24 ? .04 : 0); if (slow > .5) { slow = 0; frames = 0; space.ease(); } }
+    if (++frames > 60 && gap < 200) { slow = slow * .96 + (gap > 24 ? .04 : 0); if (slow > .5) { slow = 0; frames = 0; easy = 0; if (space.ease()) falls++; }
+      // steady for a good while: try the sharper picture again, but do not keep trying in vain
+      if (!space.full() && falls < 4) { easy = gap < 18 ? easy + gap : 0; if (easy > 8000) { easy = 0; frames = 0; space.sharpen(); } } }
     dirty = !space.ready() && !space.failed();
   } else dirty = false;
-  sound.set({ leg: S.in.indexOf(Math.max(...S.in)), slow: S.in[0] > .5 ? holeP() ** 2 : 0, hush: S.bang ? smooth(S.in[3]) * (S.b < .1 ? 1 : 0) : 0, blast: S.b > .1, turn: Math.floor(clock * 1.7 / Math.PI) });
+  // quieter near the horizon, silent for the moment before everything
+  music.level(Math.min(1 - gone, 1 - .55 * (S.in[0] > .5 ? holeP() ** 2 : 0), S.bang && S.b < .1 ? 1 - smooth(S.in[3]) : 1, S.pov ? 1 - smooth((S.pov - .9) / .08) : 1));
   lastY = y;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && asleep) { asleep = false; last = performance.now(); requestAnimationFrame(tick); } });
@@ -368,16 +584,19 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
 
 /* ---------- pointer: a small mass of your own ---------- */
 addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'touch') return;
+  if (e.pointerType === 'touch' && !now3?.e && !now3?.dice && !now3?.fate && !now3?.god) return;
   ptr.tx = e.clientX / vw * 2 - 1; ptr.ty = 1 - e.clientY / vh * 2; ptr.want = 1;
 }, { passive: true });
 root.addEventListener('pointerleave', () => { ptr.want = 0; });
-addEventListener('pointerdown', (e) => { if (!e.target.closest('a,button,input,.stage')) ripple(e.clientX, e.clientY); }, { passive: true });
+const letGo = (e) => { if (e.pointerType === 'touch') ptr.want = 0; };
+addEventListener('pointerup', letGo, { passive: true }); addEventListener('pointercancel', letGo, { passive: true });
+addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && (now3?.e || now3?.dice || now3?.fate || now3?.god)) { ptr.tx = e.clientX / vw * 2 - 1; ptr.ty = 1 - e.clientY / vh * 2; ptr.want = 1; } if (!e.target.closest('a,button,input,.stage')) { ripple(e.clientX, e.clientY); if (now3?.fate?.n === 4) fate.signal(clock); } }, { passive: true });
 
 /* ---------- header ---------- */
 const bar = $('.bar');
-let mark = 0;
+let mark = 0, moved = 0;
 addEventListener('scroll', () => {
+  moved = performance.now();
   const y = scrollY;
   bar.style.setProperty('--dark', clamp(y / 200).toFixed(2));
   if (Math.abs(y - mark) > 14) { bar.classList.toggle('away', y > mark && y > vh * .6); mark = y; }
@@ -395,10 +614,9 @@ function setStill(on, save) {
 motion.onclick = () => setStill(!still(), true);
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => setStill(e.matches));
 
-/* ---------- sound: only ever when asked for ---------- */
-const sound = createSound(), ear = $('#sound');
-ear.onclick = () => { const v = !sound.on(); sound.toggle(v).catch(() => {}); ear.setAttribute('aria-pressed', String(v)); };
-document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
+/* ---------- music ---------- */
+const music = createMusic({ button: $('#sound'), store });
+document.addEventListener('visibilitychange', () => music.hold(document.hidden));
 
 /* ---------- demos ---------- */
 const kit = { t, num, still };
@@ -411,7 +629,7 @@ $$('.lead p,.stack-copy>p,#techs').forEach((e) => { e.classList.add('in-wait'); 
 
 multiverse({
   button: astro, canvas: $('#tide'), radio: $('#radio'), t, store, still,
-  hole: holePx, place: () => pose, wave: ripple, gulp: () => { gulpAt = clock; gulpSize = 1; sound.hit(.8); },
+  hole: holePx, place: () => pose, wave: ripple, gulp: () => { gulpAt = clock; gulpSize = 1; },
 });
 
 /* ---------- language ---------- */
@@ -421,7 +639,7 @@ function setLang(lang) {
   $$('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
   $$('[data-ta]').forEach((e) => e.setAttribute('aria-label', t(e.dataset.ta)));
   $('#lang').setAttribute('aria-label', lang === 'en' ? 'Chuyển sang tiếng Việt' : 'Switch to English');
-  dilText = '';
+  dilText = ''; gotWas = ''; nameFaces(); tell(); say(); rolled = null;
   showClock(scrollY, 0);
   Object.values(demos).forEach((d) => d.words());
   SPLIT.forEach(([sel, l]) => $$(sel).forEach((e) => split(e, l)));
@@ -448,7 +666,23 @@ async function arrive() {
   const h = holePx();
   load.style.setProperty('--hx', `${h.x}px`); load.style.setProperty('--hy', `${h.y}px`);
   root.classList.replace('loading', 'opening');
-  setTimeout(() => root.classList.remove('opening'), 1150);
+  setTimeout(() => { root.classList.remove('opening'); prepare(); music.start(); }, 1150);
+}
+// everything further down is made ready in quiet moments, one thing at a time, never in the middle of a scroll
+function prepare() {
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+  const jobs = [1, 2, 3, 4, 5, 18, 19, 20, 6, 7, 8, 9, 10, 11, 17].map((i) => () => !space || space.warm(i));
+  jobs.push(() => !space || space.deal());
+  $$('.ph img').forEach((i) => jobs.push(() => { i.loading = 'eager'; return true; }));
+  floats.forEach((f) => { if (!f.junk) jobs.push(() => { f.doll ??= f.doll === undefined ? puppet(f.el, POSES[f.brace ? 'brace' : 'dive']) : null; return true; }); });
+  jobs.push(() => { if (dolls.wonder === undefined) dolls.wonder = puppet($('.wonder'), POSES.wonder); return true; });
+  const next = () => {
+    if (!jobs.length) return;
+    if (performance.now() - moved < 250) { setTimeout(() => idle(next), 200); return; }
+    if (jobs[0]()) jobs.shift();
+    setTimeout(() => idle(next), 40);
+  };
+  idle(next);
 }
 
 /* ---------- start ---------- */

@@ -13,7 +13,7 @@
   --glass:rgba(9,8,20,.74);--line:rgba(246,239,230,.2);
   --out:cubic-bezier(.16,1,.3,1);
 }
-[data-c=hole]{--c:var(--ember)}[data-c=worm]{--c:var(--ice)}[data-c=star]{--c:var(--pulse)}[data-c=bang]{--c:var(--rose)}
+[data-c=hole]{--c:var(--ember)}[data-c=worm]{--c:var(--ice)}[data-c=star]{--c:var(--pulse)}[data-c=dice]{--c:#c9b0ff}[data-c=bang]{--c:var(--rose)}
 *{box-sizing:border-box;min-width:0;margin:0}
 html{background:var(--void);scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{color:var(--ink);font:400 17px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
@@ -54,7 +54,7 @@ html[lang=vi] #lang [lang=vi],html[lang=en] #lang [lang=en]{background:var(--ink
 
 /* the route down the right edge */
 .route{position:fixed;right:22px;top:50%;height:min(46vh,380px);transform:translateY(-50%);z-index:5;width:2px;background:var(--line);transition:opacity .4s}
-.route span{position:absolute;right:14px;top:calc(var(--at)*33.333%);transform:translateY(-50%);white-space:nowrap;font-size:13px;opacity:0;transition:opacity .3s}
+.route span{position:absolute;right:14px;top:calc(var(--at)*25%);transform:translateY(-50%);white-space:nowrap;font-size:13px;opacity:0;transition:opacity .3s}
 .route span::after{content:"";position:absolute;right:-18px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--void);border:2px solid var(--ink)}
 .route span{visibility:visible;color:transparent;opacity:1}
 .route span.on{color:var(--ink)}
@@ -155,7 +155,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .brace{position:absolute;left:52%;top:22vh;width:min(27vw,330px)}
 
 /* 4. big bang */
-.bang{height:780vh}
+.bang{height:1880vh}
 .bang .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;display:grid;align-items:center}
 .bang .pin>*{grid-area:1/1}
 .hush{justify-self:center;align-self:end;margin-bottom:20vh;font-size:clamp(24px,2.6vw,36px);font-weight:500;padding-inline:24px;text-align:center}
@@ -275,3 +275,84 @@ html{background:radial-gradient(circle at 70% 45%,#2a1020,#06050b 60%) fixed}
 .stack{overflow-x:clip}
 #sound{gap:7px;padding-inline:8px}
 @media(max-width:900px){#sound span{display:none}#sound{padding:0}}
+/* the name changes width all the time: keep that from disturbing the rest of the page */
+.hero .wrap{contain:layout}
+
+/* looking far is looking back: a photon on its way to every project */
+.far{grid-column:1/-1;order:-2;display:grid;grid-template-columns:max-content minmax(140px,1fr) minmax(0,24em);align-items:center;gap:6px 22px;padding:16px clamp(24px,3.6vw,52px);border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+.far p,.trio .far p{margin:0;font-size:15px}
+.far b{font-weight:600}.far span{color:var(--soft)}
+.far i{position:relative;height:2px;background:linear-gradient(90deg,var(--c),var(--line));overflow:visible;container-type:inline-size}
+.far i::after{content:"";position:absolute;left:0;top:-3px;width:46px;height:8px;border-radius:8px;background:linear-gradient(90deg,transparent,#fff);animation:photon var(--v) linear infinite}
+@keyframes photon{from{transform:none;opacity:0}8%,90%{opacity:1}to{transform:translateX(calc(100cqw - 46px));opacity:0}}
+.still .far i::after{animation:none;left:calc(50% - 23px)}
+@media(max-width:1100px){.far{grid-template-columns:minmax(0,1fr)}.far i{margin-block:6px}}
+
+/* two stars */
+.merge{height:340vh}
+.merge .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:flex-end;padding-block:90px 52px;overflow:clip}
+.merge .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end;gap:24px 60px;text-shadow:0 0 22px var(--void),0 0 8px var(--void)}
+.merge h2{font-size:clamp(28px,3.3vw,46px)}
+.merge h2+p{margin-top:12px;max-width:30em}
+.merge figure svg{width:100%;height:92px;overflow:visible;fill:none;stroke:var(--pulse);stroke-width:2}
+.merge figure path{vector-effect:non-scaling-stroke}
+.merge figcaption{font-size:15px;margin-top:8px}
+
+/* the first light, and the web it grew into */
+.era{align-self:end;justify-self:center;z-index:1;margin:0 24px 9vh;max-width:min(620px,calc(100vw - 48px));padding:16px 22px;background:rgba(6,5,11,.86);border-radius:8px;font-size:17px;line-height:1.55}
+.js .era{opacity:0;visibility:hidden}
+.era p+p{margin-top:8px}
+.god h3{font-size:clamp(22px,2.1vw,31px);font-stretch:112%;color:var(--ink)}
+.god h3+p{margin-top:8px}
+.dims{align-self:start;justify-self:center;margin-top:92px;font-family:Anybody,system-ui,sans-serif;font-weight:700;font-stretch:125%;font-size:clamp(22px,2vw,30px);font-variant-numeric:tabular-nums;color:var(--ink);text-shadow:0 0 14px var(--void),0 0 4px var(--void);opacity:0}
+.era a{display:inline-block;padding:6px 0;font-weight:600;text-decoration-color:var(--c);text-decoration-thickness:2px}
+#grow{min-height:3.2em;margin-top:24px;font-size:15px;max-width:32em;opacity:0;font-variant-numeric:tabular-nums}
+
+/* the end, for those who wait */
+#last{position:fixed;inset:0;z-index:60;cursor:none;display:grid;place-items:center}
+#last[hidden]{display:none}
+#last canvas{position:absolute;inset:0;width:100%;height:100%}
+#last p{position:relative;text-align:center;padding:24px;color:#b9adb0;opacity:0;transition:opacity 2.5s}
+#last b{display:block;font:500 clamp(24px,2.6vw,36px)/1.3 Anybody,sans-serif;color:var(--ink);word-spacing:.14em}
+#last.said p{opacity:1}
+@media(max-width:900px){
+  .merge .wrap{grid-template-columns:minmax(0,1fr)}.merge .pin{padding-bottom:28px}.merge figure svg{height:64px}
+  .era{font-size:16px;margin-bottom:5vh}
+}
+
+.merge .pin::before{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(6,5,11,.8))}
+.merge .wrap{position:relative}
+
+/* does God play dice */
+.merge{overflow-x:clip}
+.dice{height:900vh}
+.dice .pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.act{grid-area:1/1;text-shadow:0 0 22px var(--void),0 0 8px var(--void)}
+.js .act{opacity:0;visibility:hidden}
+.act h2+p,.act h3+p,.act p+p{margin-top:16px;max-width:29em}
+.act h3{font-size:clamp(27px,3.1vw,44px);font-stretch:112%;color:var(--ink)}
+.act .btn{margin-top:22px;text-shadow:none}
+.act .btn:disabled{opacity:.45;cursor:default;transform:none}
+#got{min-height:5em;font-size:18px}
+#h-dice{perspective:700px}
+.js:not(.still) .rolling .l{animation:thrown 1.5s cubic-bezier(.12,.75,.2,1) var(--d,0ms) backwards}
+@keyframes thrown{from{opacity:0;transform:translateY(-1.6em) rotateX(var(--r,720deg)) rotateY(calc(var(--r,720deg)*.5))}25%{opacity:1}62%{transform:translateY(.08em) rotateX(calc(var(--r,720deg)*.06))}}
+@media(max-width:900px){.dice .pin{grid-template-columns:minmax(0,1fr);align-items:end;padding-bottom:36px}.act{align-self:end}#got{min-height:3.4em}}
+
+/* six endings */
+.cheat{margin-top:26px;text-shadow:none}
+.cheat p{font-size:15px;color:var(--soft)}
+#faces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#faces button{width:46px;height:46px;padding:7px;border-radius:9px;border:1.5px solid var(--line);background:rgba(6,5,11,.7);transition:border-color .2s,background .2s}
+#faces button:hover:not(:disabled){border-color:var(--c)}
+#faces button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--void)}
+#faces button:disabled{opacity:.45;cursor:default}
+#faces svg{width:100%;height:100%;fill:currentColor}
+.fate{height:860vh}
+.fate.grand{height:2750vh}
+.fate .pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:end;justify-items:start;padding-block:90px 5vh}
+.tale{grid-area:1/1;max-width:min(520px,100%);padding:20px 24px 22px;background:rgba(6,5,11,.82);border-radius:10px}
+.js .tale{opacity:0;visibility:hidden}
+.tale h2,.tale h3{font-size:clamp(24px,2.3vw,34px);font-stretch:112%;color:var(--ink)}
+.tale p{margin-top:10px;font-size:16px}
+@media(max-width:900px){.tale{padding:16px 18px 18px}.fate .pin{padding-bottom:24px}.cheat{margin-top:16px}#faces button{width:44px;height:44px}}
