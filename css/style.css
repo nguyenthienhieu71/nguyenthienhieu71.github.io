@@ -68,11 +68,13 @@ html[lang=vi] #lang [lang=vi],html[lang=en] #lang [lang=en]{background:var(--ink
 .ghost{background:rgba(6,5,11,.45);color:var(--ink);border-color:rgba(246,239,230,.6)}
 
 /* 1. black hole */
-.hero{min-height:100vh;min-height:100svh;display:grid;align-items:center;padding-block:90px 50px}
+.hero{height:235vh}
+.hero .wrap{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:80px 40px}
+.still .hero{height:auto}
 h1{font-size:clamp(50px,min(8.4vw,15.5vh),148px);line-height:1.16;font-weight:900;margin-left:-.04em}
-h1 span{display:block;width:max-content;font-stretch:var(--w,100%);transform-origin:0 50%}
-.js h1 span{animation:arrive 1.3s var(--out) both}
-h1 span:nth-child(2){animation-delay:.09s!important}h1 span:nth-child(3){animation-delay:.18s!important}
+h1>span{display:block;width:max-content;font-stretch:var(--w,100%);transform-origin:0 50%}
+.js h1>span{animation:arrive 1.3s var(--out) both}
+h1>span:nth-child(2){animation-delay:.09s!important}h1>span:nth-child(3){animation-delay:.18s!important}
 @keyframes arrive{from{font-stretch:50%;opacity:0;transform:translateX(18vw) scaleX(1.7)}}
 .lede{max-width:26em;margin-top:20px;font-size:18px;text-shadow:0 0 18px var(--void),0 0 6px var(--void)}
 #astro{position:absolute;z-index:3;right:27vw;top:44vh;width:min(46vh,34vw);aspect-ratio:1;padding:0;-webkit-tap-highlight-color:transparent}
@@ -84,7 +86,7 @@ h1 span:nth-child(2){animation-delay:.09s!important}h1 span:nth-child(3){animati
 #radio.on{opacity:1;transform:translate(-50%,0)}
 #radio b{display:block;font:800 18px/1.3 Anybody,sans-serif;font-stretch:115%}
 
-.fall{height:330vh}
+.fall{height:380vh}
 .fall .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-block:110px 60px;gap:24px}
 .fall-copy{max-width:640px}
 .fall-copy p{margin-top:16px;max-width:30em}
@@ -153,7 +155,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .brace{position:absolute;left:52%;top:22vh;width:min(27vw,330px)}
 
 /* 4. big bang */
-.bang{height:420vh}
+.bang{height:780vh}
 .bang .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;display:grid;align-items:center}
 .bang .pin>*{grid-area:1/1}
 .hush{justify-self:center;align-self:end;margin-bottom:20vh;font-size:clamp(24px,2.6vw,36px);font-weight:500;padding-inline:24px;text-align:center}
@@ -169,14 +171,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .js:not(.still) .in-wait{opacity:0;transform:translateY(60px) scaleY(1.12)}
 .in-wait{transition:opacity .7s,transform 1s var(--out)}
 .js:not(.still) .in-wait.in{opacity:1;transform:none}
-.still h1 span{animation:none!important}
+.still h1>span{animation:none!important}
 
 @media(max-width:1340px){.route span{color:transparent!important}}
 @media(max-width:900px){
   body{font-size:16px}
   .bar{gap:0 10px;flex-wrap:wrap;padding-block:8px}.bar nav{order:3;width:100%;justify-content:space-between;gap:10px}.bar nav a{font-size:14px;padding:8px 0}
   .route{right:9px}.route .me{box-shadow:0 0 8px 2px var(--ember)}
-  .hero{align-items:end;padding-bottom:34px}
+  .hero .wrap{justify-content:flex-end;padding-bottom:34px}
   h1{font-size:clamp(44px,14.2vw,96px)}
   .lede{font-size:16px;margin-top:12px}
   .cta{margin-top:20px}
@@ -212,7 +214,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .opening .load-ring{opacity:0}
 @property --hole{syntax:"<length>";inherits:true;initial-value:0px}
 @keyframes open{from{--hole:-90px}to{--hole:150vmax}}
-.loading h1 span{animation-play-state:paused!important}
+.loading h1>span{animation-play-state:paused!important}
 
 .ph{display:block}
 .ph>img{width:100%;height:auto;transition:opacity .6s,transform 1s var(--out),filter .8s}
@@ -246,3 +248,30 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 /* the horned vowels of this face lean into the space after them */
 h1,h2,h3,.big,.clocks b,.hush{word-spacing:.14em}
 @media(max-width:900px){#mutter{font-size:13px;max-width:170px;border-radius:14px 14px 2px 14px}}
+
+/* ---------- words with mass ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.w{display:inline-block;white-space:nowrap}
+.l{display:inline-block}
+.l,.w{text-shadow:none}
+.js:not(.still) :is(.hero,.fall,.dawn,.hush) .l,.js:not(.still) :is(.lede,.fall-copy>p,.dawn p)>.w{will-change:transform}
+.hero .btn,.dawn .btn{transition:background .2s}
+.fall .pin::before{opacity:var(--veil,1)}
+.feat,.trio{backface-visibility:hidden}
+.work>.wrap,.stack>.wrap{overflow:visible}
+/* the drawing gives way to the one that moves */
+.ph>canvas{position:absolute;left:-4.35%;top:-4.35%;width:108.7%;height:108.7%;max-width:none;pointer-events:none}
+.ph.puppet>img{visibility:hidden}
+.wonder{position:relative}
+#sound svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#sound path{transform-origin:50% 50%}
+#sound[aria-pressed=false]{opacity:.7}
+#sound[aria-pressed=true] path{animation:hum 1.3s ease-in-out infinite alternate}
+@keyframes hum{from{transform:scaleY(.45)}to{transform:scaleY(1.05)}}
+/* the dot on the right says where you are; the browser's own bar is not needed */
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+html{background:radial-gradient(circle at 70% 45%,#2a1020,#06050b 60%) fixed}
+.stack{overflow-x:clip}
+#sound{gap:7px;padding-inline:8px}
+@media(max-width:900px){#sound span{display:none}#sound{padding:0}}

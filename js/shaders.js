@@ -16,6 +16,8 @@ uniform vec2 uM;        // pointer, same units
 uniform float uMass;    // 0 when the pointer is away
 uniform vec3 uWave;     // x, y, age of the last click
 uniform float uGulp;    // the black hole has just eaten someone
+uniform vec3 uIris;     // x, y, radius of the opening this scene is seen through
+uniform float uMouth;   // how wide the far end of the wormhole looks
 
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -45,7 +47,17 @@ vec3 stars(vec2 p,float dens){
   return c;
 }
 vec2 frame(){return (gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);}
-void put(vec3 c){c+=(h21(gl_FragCoord.xy)-.5)/200.;gl_FragColor=vec4(max(c,0.)*uA,uA);}
+void put(vec3 c){
+  float m=uA;c=max(c,0.);
+  if(uIris.z<8.){                                   // a torn edge, burning where it opens
+    vec2 d=frame()-uIris.xy;float r=length(d),a=atan(d.y,d.x),z=uIris.z;
+    float e=r+z*.09*(vn(vec2(a*2.5+9.,uT*.8))+vn(vec2(-a*2.5+9.,uT*.8))-1.)*smoothstep(1.6,.2,z);
+    m*=smoothstep(z,z*.94-.004,e);
+    float k=exp(-abs(e-z)*(16./(.12+z)))*smoothstep(0.,.05,z)*smoothstep(2.,.9,z);
+    gl_FragColor=vec4(c*m+mix(vec3(.5,.8,1.),vec3(1.),k)*k*k*.85*uA,m);return;
+  }
+  gl_FragColor=vec4(c*m,m);
+}
 `;
 
 // Light really is traced around the hole: every ray is bent step by step by a mass of radius 1.
@@ -97,7 +109,7 @@ void main(){
     vec3 bg=stars(sky,.13)*1.1+mix(vec3(.012,.008,.03),vec3(.16,.045,.10),smoothstep(.45,.95,neb))+vec3(.02,.03,.08)*fbm(sky*3.);
     col+=bg*through*smoothstep(1.02,.75,uP);
   }
-  col=col/(1.+col*.42);
+  col=col/(1.+col*.34);
   put(col*smoothstep(1.,.86,uP));
 }`;
 
@@ -127,11 +139,10 @@ void main(){
   col+=cb*(hoop*.24+spoke*.14);
   col*=smoothstep(.02,.42,r)*(1.-smoothstep(.55,1.35,r)*.45);
   // the way out, always a little closer
-  float mouth=mix(.035,.2,pow(uP,3.));
+  float mouth=uMouth;
   vec3 out_=stars(uv*2.3/mouth*.12+3.,.3)*1.2+vec3(.62,.84,1.)*exp(-r*r/(mouth*mouth)*.8)*.9;
   col=mix(col,out_,smoothstep(mouth*1.25,mouth*.8,r));
   col+=vec3(.45,.75,1.)*mouth*.05/(abs(r-mouth)+.012);
-  col=mix(col,vec3(.82,.92,1.),pow(smoothstep(.9,1.,uP),2.)*.9);
   put(col);
 }`;
 
@@ -175,7 +186,7 @@ void main(){
   col=mix(col,face,smoothstep(R,R*.965,r));
   col+=vec3(.42,.66,1.)*.020/(r-R*.62+.02)*step(R*.9,r);
   col+=vec3(.55,.75,1.)*pow(abs(toward),9.)*.10*exp(-r*1.3);
-  put(col/(1.+max(col-.6,0.)*.35));
+  put(col);
 }`;
 
 // Everything, from one point. uP runs from the last dark moment to a young sky full of galaxies.
@@ -217,6 +228,6 @@ void main(){
     col+=vec3(1.,.70,.42)*mix(.5,.075,old)*boom/(r+.12);
   }
   float flash=smoothstep(.17,.25,uP)*(1.-smoothstep(.27,.46,uP));
-  col=mix(col,vec3(1.,.95,.86),flash*.94*smoothstep(2.2,.0,r-uP*4.+.6));
+  col=mix(col,vec3(1.,.95,.86),flash*.74*smoothstep(2.2,.0,r-uP*4.+.6));
   put(col/(1.+max(col-.7,0.)*.4));
 }`;

@@ -1,14 +1,16 @@
-// Draws whichever place the page is passing through, and both of them while one gives way to the next.
+// Draws whichever place the page is passing through, both of them while one opens into the next, then the lens.
 import { VERT, BLACKHOLE, WORMHOLE, NEUTRON, BIGBANG } from './shaders.js';
+import { COPY, BRIGHT, BLUR, STREAK, LENS, SPARK_V, SPARK_F } from './post.js';
 
-const NAMES = ['uRes', 'uT', 'uP', 'uA', 'uC', 'uZoom', 'uM', 'uMass', 'uWave', 'uGulp'];
+const NAMES = ['uRes', 'uT', 'uP', 'uA', 'uC', 'uZoom', 'uM', 'uMass', 'uWave', 'uGulp', 'uIris', 'uMouth', 'uTex', 'uPx', 'uB1', 'uB2', 'uB3', 'uF', 'uVel', 'uWarp', 'uTint', 'uB', 'uDot'];
 
 export function createSpace(canvas) {
-  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  const opt = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' };
+  const two = canvas.getContext('webgl2', opt), gl = two || canvas.getContext('webgl', opt);
   if (!gl) return null;
-  const src = [BLACKHOLE, WORMHOLE, NEUTRON, BIGBANG];
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
-  let progs = [];
+  const deep = two && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+  let scenes = [], bright, blur, streak, lens, sparks, tri, seeds, seats, count = 0, named = false;
 
   function shader(type, text) {
     const s = gl.createShader(type);
@@ -16,12 +18,13 @@ export function createSpace(canvas) {
     gl.compileShader(s);
     return s;
   }
-  function begin(i) {
-    const p = gl.createProgram(), v = shader(gl.VERTEX_SHADER, VERT), f = shader(gl.FRAGMENT_SHADER, src[i]);
-    gl.attachShader(p, v); gl.attachShader(p, f);
-    gl.bindAttribLocation(p, 0, 'p');
+  function begin(v, f) {
+    const p = gl.createProgram(), fs = shader(gl.FRAGMENT_SHADER, f), vs = shader(gl.VERTEX_SHADER, v);
+    gl.attachShader(p, vs); gl.attachShader(p, fs);
+    gl.bindAttribLocation(p, 0, v === SPARK_V ? 'aR' : 'p');
+    if (v === SPARK_V) gl.bindAttribLocation(p, 1, 'aW');
     gl.linkProgram(p);
-    return { p, f, ready: false, at: {} };
+    return { p, fs, vs, ready: false, at: {} };
   }
   // asking a program for its status waits for the compiler, so ask only when it says it is done
   function usable(g) {
@@ -29,49 +32,108 @@ export function createSpace(canvas) {
     if (parallel && !gl.getProgramParameter(g.p, parallel.COMPLETION_STATUS_KHR)) return false;
     if (!gl.getProgramParameter(g.p, gl.LINK_STATUS)) {
       g.bad = true;
-      if (!gl.isContextLost()) console.error('shader:', gl.getShaderInfoLog(g.f) || gl.getProgramInfoLog(g.p));
+      if (!gl.isContextLost()) console.error('shader:', gl.getShaderInfoLog(g.fs) || gl.getShaderInfoLog(g.vs) || gl.getProgramInfoLog(g.p));
       return false;
     }
     NAMES.forEach((n) => { g.at[n] = gl.getUniformLocation(g.p, n); });
     return (g.ready = true);
   }
-  function setup() {
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    progs = src.map((_, i) => begin(i));
-  }
-  setup();
-  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
-  canvas.addEventListener('webglcontextrestored', setup);
 
+  /* ---------- rooms to draw in ---------- */
+  const rooms = {};
+  function room(name, w, h) {
+    const r = rooms[name] ||= { t: gl.createTexture(), f: gl.createFramebuffer() };
+    r.w = Math.max(2, Math.round(w)); r.h = Math.max(2, Math.round(h));
+    gl.bindTexture(gl.TEXTURE_2D, r.t);
+    if (deep) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, r.w, r.h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, r.w, r.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, r.f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, r.t, 0);
+  }
   let quality = 1, box = { w: 1, h: 1, dpr: 1 };
   function fit() {
     const cap = (box.w < 760 ? 420000 : 1150000) * quality;
     const k = Math.min(box.dpr, 1.25, Math.sqrt(cap / (box.w * box.h)));
-    canvas.width = Math.max(2, Math.round(box.w * k));
-    canvas.height = Math.max(2, Math.round(box.h * k));
+    const w = canvas.width = Math.max(2, Math.round(box.w * k)), h = canvas.height = Math.max(2, Math.round(box.h * k));
+    room('full', w, h);
+    ['a1', 'b1'].forEach((n) => room(n, w / 4, h / 4));
+    ['a2', 'b2', 'a3', 'b3'].forEach((n) => room(n, w / 10, h / 10));
+  }
+
+  function sow() {
+    const n = box.w < 900 ? 34000 : 120000, r = new Float32Array(n * 4);
+    for (let i = 0; i < r.length; i++) r[i] = Math.random();
+    seeds = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, seeds); gl.bufferData(gl.ARRAY_BUFFER, r, gl.STATIC_DRAW);
+    seats = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, seats); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(n * 2), gl.STATIC_DRAW);
+    count = n;
+    if (named) spell(named);
+  }
+  // give every spark a place somewhere inside the letters
+  function spell(word) {
+    named = word;
+    const c = document.createElement('canvas'), W = c.width = 1000, H = c.height = 520, g = c.getContext('2d', { willReadFrequently: true });
+    g.font = '900 300px Anybody, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';
+    const wide = g.measureText(word).width;
+    g.translate(W / 2, 410); g.scale(Math.min(1.25, 940 / wide), 1); g.fillText(word, 0, 0);
+    const d = g.getImageData(0, 0, W, H).data, spots = [];
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 120) spots.push(x, y);
+    if (!spots.length) return;
+    const out = new Float32Array(count * 2), k = box.w < 900 ? .92 : 1.55;
+    for (let i = 0; i < count; i++) {
+      const s = Math.floor(Math.random() * spots.length / 2) * 2;
+      out[i * 2] = ((spots[s] + Math.random() * 2) / W - .5) * k; out[i * 2 + 1] = -((spots[s + 1] + Math.random() * 2) / W - .285) * k;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, seats); gl.bufferData(gl.ARRAY_BUFFER, out, gl.STATIC_DRAW);
+  }
+
+  function setup() {
+    for (const k in rooms) delete rooms[k];
+    tri = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, tri);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    scenes = [BLACKHOLE, WORMHOLE, NEUTRON, BIGBANG].map((f) => begin(VERT, f));
+    [bright, blur, streak, lens] = [BRIGHT, BLUR, STREAK, LENS].map((f) => begin(COPY, f));
+    sparks = begin(SPARK_V, SPARK_F);
+    count = 0;
+  }
+  setup();
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); canvas.style.visibility = 'hidden'; });
+  canvas.addEventListener('webglcontextrestored', () => { setup(); fit(); if (named) { sow(); } canvas.style.visibility = ''; });
+
+  const flat = () => { gl.disableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); };
+  function into(r) { gl.bindFramebuffer(gl.FRAMEBUFFER, r ? r.f : null); gl.viewport(0, 0, r ? r.w : canvas.width, r ? r.h : canvas.height); }
+  function pass(g, from, to, x, y) {
+    into(to);
+    gl.useProgram(g.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.t);
+    gl.uniform1i(g.at.uTex, 0); gl.uniform2f(g.at.uPx, x / from.w, y / from.h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   return {
-    resize(w, h, dpr) { box = { w, h, dpr }; fit(); },
+    resize(w, h, dpr) { box = { w, h, dpr }; fit(); if (named) spell(named); },
+    spell(word) { if (!count) sow(); spell(word); },
     // give up sharpness before smoothness
     ease() { if (quality > .3) { quality *= .7; fit(); } },
-    ready: () => usable(progs[0]),
-    failed: () => progs.every((g) => g.bad),
-    /** layers: [{ i, p, a, c:[x,y], zoom }], s: shared state */
+    ready: () => usable(scenes[0]) && [bright, blur, streak, lens].every(usable),
+    failed: () => scenes.every((g) => g.bad) || lens.bad,
+    /** layers: [{ i, p, a, c:[x,y], zoom, iris:[x,y,r], mouth }], s: what they share */
     draw(layers, s) {
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      const W = canvas.width, H = canvas.height, lensed = [bright, blur, streak, lens].every(usable);
+      into(lensed ? rooms.full : null);
+      flat();
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       for (const l of layers) {
-        const g = progs[l.i];
+        const g = scenes[l.i];
         if (l.a <= .002 || !usable(g)) continue;
         gl.useProgram(g.p);
-        gl.uniform2f(g.at.uRes, canvas.width, canvas.height);
+        gl.uniform2f(g.at.uRes, W, H);
         gl.uniform1f(g.at.uT, s.t);
         gl.uniform1f(g.at.uP, l.p);
         gl.uniform1f(g.at.uA, l.a);
@@ -81,8 +143,36 @@ export function createSpace(canvas) {
         gl.uniform1f(g.at.uMass, s.mass);
         gl.uniform3f(g.at.uWave, s.wave[0], s.wave[1], s.wave[2]);
         gl.uniform1f(g.at.uGulp, s.gulp);
+        gl.uniform3fv(g.at.uIris, l.iris || [0, 0, 9]);
+        gl.uniform1f(g.at.uMouth, l.mouth || .04);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
+      if (s.sparks && count && usable(sparks)) {
+        const g = sparks, k = s.sparks;
+        gl.useProgram(g.p);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.bindBuffer(gl.ARRAY_BUFFER, seeds); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, seats); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(g.at.uRes, W, H); gl.uniform2f(g.at.uC, k.c[0], k.c[1]);
+        gl.uniform1f(g.at.uB, k.b); gl.uniform1f(g.at.uT, s.t); gl.uniform1f(g.at.uZoom, k.zoom); gl.uniform1f(g.at.uDot, Math.min(W, H) / 620);
+        gl.drawArrays(gl.POINTS, 0, count);
+        flat();
+      }
+      gl.disable(gl.BLEND);
+      if (!lensed) return;
+      const r = rooms;
+      pass(bright, r.full, r.a1, 1, 1);
+      pass(blur, r.a1, r.b1, 1, 0); pass(blur, r.b1, r.a1, 0, 1);
+      pass(blur, r.a1, r.a2, 1.5, 0); pass(blur, r.a2, r.b2, 0, 1.6); pass(blur, r.b2, r.a2, 1.8, 0); pass(blur, r.a2, r.b2, 0, 2);
+      pass(streak, r.a1, r.a3, 2.2, 0); pass(streak, r.a3, r.b3, 1.6, 0);
+      into(null);
+      gl.useProgram(lens.p);
+      [['uTex', r.full], ['uB1', r.a1], ['uB2', r.b2], ['uB3', r.b3]].forEach(([n, x], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(lens.at[n], i); });
+      gl.uniform2f(lens.at.uRes, W, H); gl.uniform1f(lens.at.uT, s.t % 100);
+      gl.uniform2f(lens.at.uF, .5 + s.focus[0] * Math.min(W, H) / W, .5 + s.focus[1] * Math.min(W, H) / H);
+      gl.uniform1f(lens.at.uVel, s.vel); gl.uniform1f(lens.at.uWarp, s.warp); gl.uniform1f(lens.at.uTint, s.tint);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.activeTexture(gl.TEXTURE0);
     },
   };
 }

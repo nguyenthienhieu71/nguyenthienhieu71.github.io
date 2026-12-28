@@ -11,6 +11,10 @@ python -m http.server 8000
 | Tệp | Vai trò |
 | --- | --- |
 | `js/shaders.js`, `js/space.js` | Bốn cảnh vũ trụ bằng WebGL |
+| `js/post.js` | Ống kính: quầng sáng, vệt lóe, nhòe chuyển động, hạt phim và 120 nghìn hạt ở đoạn kết |
+| `js/tide.js` | Từng chữ bị hút vào hố đen và bay trở ra |
+| `js/puppet.js` | Phi hành gia cử động, bắt sáng và phản chiếu trên kính mũ |
+| `js/sound.js` | Nhạc nền gốc, tạo trực tiếp bằng Web Audio |
 | `js/life.js` | Những thứ tự chuyển động: thiên thạch, sao chổi, đồ vật trôi, hạt từ trường |
 | `js/multiverse.js` | Điều xảy ra khi chạm vào phi hành gia |
 | `js/demos.js` | Các mô hình tương tác của dự án |

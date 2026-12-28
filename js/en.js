@@ -1,5 +1,5 @@
 export default {
-  skip: 'Skip to the projects', mark: 'Thiện Hiếu, back to top', nav: 'Stops', motion: 'Pause motion', astro: 'Touch the astronaut',
+  skip: 'Skip to the projects', mark: 'Thiện Hiếu, back to top', nav: 'Stops', motion: 'Pause motion', sound: 'Play music', 'sound.t': 'Music', astro: 'Touch the astronaut',
   'nav.hole': 'Black hole', 'nav.work': 'Projects', 'nav.stack': 'Tools', 'nav.bang': 'Contact',
   'route.worm': 'Wormhole', 'route.star': 'Neutron star', 'route.bang': 'Big Bang',
   'hero.lede': 'I write software for exploring: maps of the universe, exoplanet data, and tools for people who build software. Right now I am falling into a black hole.',
