@@ -34,7 +34,6 @@ export default {
   'bang.hush': 'Then there is nothing.', 'bang.h': 'Everything starts here.',
   'bang.p': 'Got an idea, some feedback, or something to build together? I can still receive signals.',
   'bang.gh': 'Find me on GitHub', 'bang.again': 'Fall again',
-  'bang.fine': 'Characters generated with Gemini. The four scenes are drawn in WebGL, inspired by physics rather than an exact simulation.',
   'hey.0': 'Hello, Earth, do you copy?', 'hey.1': 'Who cut my line?', 'hey.2': 'This place really sucks.', 'hey.3': 'Please don’t touch me.', 'hey.4': 'I’m fine. Probably.', 'hey.5': 'I might be home late.',
   'mv.fall': 'Hiếu, this universe', 'mv.fallText': 'Oh, home again. Still falling, though.',
   'mv.cat': 'Hiếu, the cat universe', 'mv.catText': 'If it fits, I sits. A black hole is just a box.',

@@ -164,7 +164,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .dawn h2+p{margin-top:16px;max-width:30em;font-size:18px}
 .dawn>div{text-shadow:0 0 24px var(--void),0 0 9px var(--void)}
 .dawn .btn{text-shadow:none}
-.dawn .fine{margin-top:36px;font-size:14px;color:var(--soft);max-width:36em}
 
 /* entrances: pulled in from the side they are falling toward */
 .js:not(.still) .in-wait{opacity:0;transform:translateY(60px) scaleY(1.12)}
@@ -193,7 +192,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   .brace{left:auto;right:0;top:-38vh;width:44vw}
   .dawn{grid-template-columns:minmax(0,1fr);gap:8px;align-content:center}
   .wonder{width:min(64vw,34vh)}
-  .dawn .fine{margin-top:20px}
 }
 
 /* ---------- waiting: matter circling something not there yet ---------- */
