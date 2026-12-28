@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nguyễn Thiện Hiếu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Portfolio của Nguyễn Thiện Hiếu: một chuyến rơi từ hố đen, qua hố sâu và sao neutron, đến vụ nổ Big Bang.">
+<meta name="theme-color" content="#06050b">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://nguyenthienhieu71.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nguyễn Thiện Hiếu">
+<meta property="og:description" content="Một chuyến rơi từ hố đen, qua hố sâu và sao neutron, đến vụ nổ Big Bang.">
+<meta property="og:url" content="https://nguyenthienhieu71.github.io/">
+<meta property="og:image" content="https://nguyenthienhieu71.github.io/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anybody-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+  document.documentElement.classList.add('js', 'loading');
+  try { if (localStorage.getItem('still') === '1') document.documentElement.classList.add('still'); } catch {}
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('still');
+  // if the script never arrives, nothing may stay hidden
+  setTimeout(function () { if (!window.__up) document.documentElement.classList.remove('js', 'loading'); }, 4000);
+</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#work" data-t="skip">Đến thẳng phần dự án</a>
+<!-- Matter gathers as files arrive; when everything is here the ring opens and lets you in. -->
+<div class="load" role="progressbar" aria-label="Đang tải" aria-valuemin="0" aria-valuemax="100">
+  <div class="load-ring" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+</div>
+<canvas id="space" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+<canvas id="life" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Thiện Hiếu, về đầu trang" data-ta="mark">thiện hiếu</a>
+  <nav id="nav" aria-label="Các chặng" data-ta="nav">
+    <a href="#top" data-t="nav.hole">Hố đen</a>
+    <a href="#work" data-t="nav.work">Dự án</a>
+    <a href="#stack" data-t="nav.stack">Công nghệ</a>
+    <a href="#bang" data-t="nav.bang">Liên hệ</a>
+  </nav>
+  <div class="tools">
+    <button id="lang" type="button" aria-label="Switch to English"><span lang="vi">VI</span><span lang="en">EN</span></button>
+    <button id="motion" type="button" aria-pressed="false" aria-label="Dừng chuyển động" data-ta="motion">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Where you are. The dot falls with you. -->
+<div class="route" aria-hidden="true">
+  <i class="me"></i>
+  <span style="--at:0" data-t="nav.hole">Hố đen</span>
+  <span style="--at:1" data-t="route.worm">Hố sâu</span>
+  <span style="--at:2" data-t="route.star">Sao neutron</span>
+  <span style="--at:3" data-t="route.bang">Big Bang</span>
+</div>
+
+<button id="astro" class="ph" type="button" aria-label="Chạm vào phi hành gia" data-ta="astro"><img src="img/astro-fall.webp" width="900" height="900" alt="" fetchpriority="high"></button>
+<p id="mutter" aria-hidden="true"></p>
+<canvas id="tide" aria-hidden="true"></canvas>
+<p id="radio" role="status"></p>
+
+<main id="top">
+
+<section class="hero" aria-labelledby="name" data-c="hole">
+  <div class="wrap">
+    <h1 id="name" lang="vi"><span>Nguyễn</span> <span>Thiện</span> <span>Hiếu</span></h1>
+    <p class="lede" data-t="hero.lede">Mình viết phần mềm để khám phá: bản đồ vũ trụ, dữ liệu ngoại hành tinh và công cụ cho người làm phần mềm. Hiện mình đang rơi vào một hố đen.</p>
+    <p class="cta">
+      <a class="btn" href="#fall" data-t="hero.fall">Rơi cùng mình</a>
+      <a class="btn ghost" href="#work" data-t="hero.work">Xem dự án</a>
+    </p>
+  </div>
+</section>
+
+<section class="fall" id="fall" aria-labelledby="h-fall" data-c="hole">
+  <div class="pin wrap">
+    <div class="fall-copy">
+      <h2 id="h-fall" data-t="fall.h">Càng gần chân trời sự kiện, đồng hồ của mình càng chậm.</h2>
+      <p data-t="fall.p">Ánh sáng quanh hố đen này được tính cho từng điểm ảnh ngay trên máy bạn. Cứ cuộn tiếp, mình rơi sâu thêm.</p>
+    </div>
+    <div class="clocks">
+      <figure>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M50 8v7M92 50h-7M50 92v-7M8 50h7"/><g id="mine"><path class="hand" d="M50 56V18"/></g></svg>
+        <figcaption><span data-t="fall.mine">Trên cổ tay mình</span><b data-t="fall.hour">1 giờ</b></figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M50 8v7M92 50h-7M50 92v-7M8 50h7"/><g id="yours"><path class="hand" d="M50 56V18"/></g></svg>
+        <figcaption><span data-t="fall.yours">Ở Trái Đất, chỗ bạn</span><b id="dil">1 giờ 02 phút</b></figcaption>
+      </figure>
+      <p class="dist"><span data-t="fall.dist">Khoảng cách tới tâm</span> <b id="rs">17,0</b> <span data-t="fall.rs">lần bán kính chân trời sự kiện</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="work" id="work" aria-labelledby="h-work" data-c="worm">
+  <span class="ph junk" data-depth="0.22" data-lean="-14" data-spin=".03" style="left:6%;top:13%;width:190px"><img src="img/junk-laptop.webp" loading="lazy" decoding="async" alt=""></span>
+  <span class="ph junk" data-depth="-0.16" data-lean="10" data-spin=".03" style="left:84%;top:25%;width:210px"><img src="img/junk-sat.webp" loading="lazy" decoding="async" alt=""></span>
+  <span class="ph junk" data-depth="0.3" data-lean="18" data-spin=".03" style="left:3%;top:41%;width:130px"><img src="img/junk-mug.webp" loading="lazy" decoding="async" alt=""></span>
+  <span class="ph junk" data-depth="0.2" data-lean="-8" data-spin=".03" style="left:88%;top:52%;width:170px"><img src="img/junk-disc.webp" loading="lazy" decoding="async" alt=""></span>
+  <span class="ph junk" data-depth="-0.2" data-lean="-12" data-spin=".03" style="left:5%;top:66%;width:150px"><img src="img/junk-clock.webp" loading="lazy" decoding="async" alt=""></span>
+  <span class="ph junk" data-depth="0.26" data-lean="12" data-spin=".03" style="left:80%;top:83%;width:200px"><img src="img/junk-keys.webp" loading="lazy" decoding="async" alt=""></span>
+  <div class="wrap">
+    <header class="lead">
+      <h2 id="h-work" data-t="work.h">Hóa ra đáy hố đen là một lối tắt.</h2>
+      <p data-t="work.p">Dọc đường là những thứ mình đã làm. Mỗi mô hình bên dưới đều chạy thật, bạn cứ thử.</p>
+      <span class="ph float dive" data-depth=".16"><img src="img/astro-dive.webp" width="900" height="900" loading="lazy" decoding="async" alt=""></span>
+    </header>
+
+    <article class="feat">
+      <div class="copy">
+        <h3 data-t="exo.h">Khám phá ngoại hành tinh</h3>
+        <p class="big" data-t="exo.big">Đi tìm Trái Đất thứ hai trong 6.488 hành tinh từ dữ liệu NASA.</p>
+        <p data-t="exo.p">Mình dùng Python, pandas và matplotlib để xem con người tìm ra chúng bằng cách nào, và hành tinh nào giống nhà mình nhất. Kéo hai thanh trượt để tự chấm điểm một thế giới.</p>
+        <ul class="facts">
+          <li><b data-t="exo.n1">4.877</b><span data-t="exo.f1">hệ sao có hành tinh</span></li>
+          <li><b>74%</b><span data-t="exo.f2">được phát hiện nhờ hành tinh đi ngang qua sao chủ</span></li>
+          <li><b data-t="exo.n3">0,97</b><span data-t="exo.f3">điểm giống Trái Đất của Teegarden’s Star b, cao nhất bảng</span></li>
+        </ul>
+        <p class="links"><a href="https://github.com/nguyenthienhieu71/kham-pha-ngoai-hanh-tinh" data-t="gh">Xem trên GitHub</a></p>
+      </div>
+      <div class="stage" id="esi">
+        <canvas aria-hidden="true"></canvas>
+        <p class="score"><output for="esi-r esi-s" aria-live="off">1,00</output><span data-t="esi.of">giống Trái Đất (ESI)</span></p>
+        <div class="ctl">
+          <label for="esi-r"><span data-t="esi.r">Bán kính</span><b></b></label>
+          <input id="esi-r" type="range" min="-100" max="100" value="38">
+          <label for="esi-s"><span data-t="esi.s">Năng lượng từ sao</span><b></b></label>
+          <input id="esi-s" type="range" min="-100" max="100" value="-30">
+        </div>
+      </div>
+    </article>
+
+    <article class="feat flip">
+      <div class="copy">
+        <h3>Cosmic Web Explorer</h3>
+        <p class="big" data-t="web.big">Chuyến đi 3D từ Dải Ngân Hà đến ánh sáng cổ xưa nhất.</p>
+        <p data-t="web.p">Năm chặng có dẫn chuyện, camera bay giữa các tầng cấu trúc của vũ trụ, dữ kiện liên kết với NASA Science. Viết bằng React, TypeScript và Three.js. Chạm một nút để tín hiệu lan theo các sợi nối.</p>
+        <ul class="facts">
+          <li><b>5</b><span data-t="web.f1">chặng dừng</span></li>
+          <li><b>18 / 33</b><span data-t="web.f2">nút và cạnh trong mạng lưới mô phỏng</span></li>
+        </ul>
+        <p class="links"><a href="https://github.com/nguyenthienhieu71/cosmic-web-explorer" data-t="gh">Xem trên GitHub</a></p>
+      </div>
+      <div class="stage" id="web"><canvas role="img" aria-label="Mạng lưới 18 nút nối bằng 33 cạnh" data-ta="web.aria"></canvas></div>
+    </article>
+
+    <article class="feat">
+      <div class="copy">
+        <h3>Cosmos Atlas</h3>
+        <p class="big" data-t="atlas.big">Cả Hệ Mặt Trời trong một trang web.</p>
+        <p data-t="atlas.p">Tám hành tinh trên bản đồ quỹ đạo, so sánh kích thước và chu kỳ, các cột mốc du hành không gian và một bài đố vui. Chọn một hành tinh để xem năm của nó dài bao lâu.</p>
+        <p class="links"><a href="https://github.com/nguyenthienhieu71/cosmos-atlas" data-t="gh">Xem trên GitHub</a></p>
+      </div>
+      <div class="stage" id="atlas">
+        <canvas aria-hidden="true"></canvas>
+        <p class="say" aria-live="off"></p>
+        <div class="picks" role="group" aria-label="Chọn hành tinh" data-ta="atlas.aria"></div>
+      </div>
+    </article>
+
+    <h2 class="mid" data-t="tools.h">Và vài công cụ cho người làm phần mềm.</h2>
+    <div class="trio">
+      <article>
+        <h3>RepoGuide</h3>
+        <p data-t="repo.p">Thả một tệp ZIP mã nguồn vào và tìm đường trong đó: cây thư mục, liên kết import, tìm kiếm có dẫn nguồn. Hỏi AI là tùy chọn, và bạn luôn thấy trước đoạn mã sẽ gửi đi.</p>
+        <p class="links"><a href="https://github.com/nguyenthienhieu71/repoguide" data-t="gh">Xem trên GitHub</a></p>
+      </article>
+      <article>
+        <h3>GameForge</h3>
+        <p data-t="forge.p">Chỗ làm việc cho người làm game độc lập: bảng Kanban, cột mốc, hạn chót, từ bản thử đầu tiên đến ngày phát hành. Dữ liệu nằm trên máy bạn.</p>
+        <p class="links"><a href="https://github.com/nguyenthienhieu71/gameforge" data-t="gh">Xem trên GitHub</a></p>
+      </article>
+      <article>
+        <h3>DevDesk</h3>
+        <p data-t="desk.p">Hệ thống hỗ trợ kỹ thuật full stack: phân quyền theo vai trò, quy trình xử lý ticket, ghi chú nội bộ và chống ghi đè khi hai người cùng sửa.</p>
+        <p class="links"><a href="https://github.com/nguyenthienhieu71/devdesk" data-t="gh">Xem trên GitHub</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="stack" id="stack" aria-labelledby="h-stack" data-c="star">
+  <div class="wrap">
+    <div class="stack-copy">
+      <h2 id="h-stack" data-t="stack.h">Sao neutron nén cả một ngôi sao vào một thành phố.</h2>
+      <p data-t="stack.p">Còn đây là bộ công cụ của mình, nén lại. Chọn một món để xem mình đã dùng nó ở đâu.</p>
+      <div id="techs"></div>
+      <p id="used" aria-live="off"></p>
+    </div>
+    <span class="ph float brace" data-depth="-.10"><img src="img/astro-brace.webp" width="900" height="900" loading="lazy" decoding="async" alt=""></span>
+  </div>
+</section>
+
+<section class="bang" id="bang" aria-labelledby="h-bang" data-c="bang">
+  <div class="pin">
+    <p class="hush" data-t="bang.hush">Rồi chẳng còn gì.</p>
+    <div class="dawn wrap">
+      <span class="ph wonder"><img src="img/astro-wonder.webp" width="900" height="900" loading="lazy" decoding="async" alt=""></span>
+      <div>
+        <h2 id="h-bang" data-t="bang.h">Mọi thứ bắt đầu từ đây.</h2>
+        <p data-t="bang.p">Có ý tưởng, góp ý hay một dự án muốn làm chung? Mình vẫn nhận được tín hiệu.</p>
+        <p class="cta">
+          <a class="btn" href="https://github.com/nguyenthienhieu71" data-t="bang.gh">Tìm mình trên GitHub</a>
+          <a class="btn ghost" href="#top" data-t="bang.again">Rơi lại lần nữa</a>
+        </p>
+        <p class="fine" data-t="bang.fine">Nhân vật được tạo bằng Gemini. Bốn cảnh vũ trụ vẽ bằng WebGL, lấy cảm hứng từ vật lý chứ không phải mô phỏng chính xác.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>
