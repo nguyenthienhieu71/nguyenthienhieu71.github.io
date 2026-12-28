@@ -7,6 +7,12 @@ export const POSES = {
   brace: { visor: [.668, .245, .046, .055], joints: [J(.35, .35, .15, .41, .10, .20, 2.1, 0), J(.47, .585, .31, .91, .11, .11, 1.7, 1), J(.585, .585, .63, .88, .11, .11, 1.9, 2.6), J(.31, .55, .09, .52, .07, .28, 4.2, 0)] },
   wonder: { joints: [J(.37, .29, .26, .52, .09, .10, .7, 0), J(.605, .29, .78, .52, .09, .10, .7, 2.9), J(.44, .585, .37, .90, .09, .07, .6, 1), J(.53, .585, .54, .93, .09, .07, .6, 3), J(.37, .51, .16, .70, .06, .16, .9, 2)] },
 };
+// some of the others are put together differently
+const OTHERS = {
+  free: { joints: [J(.41, .29, .14, .16, .10, .09, 1.3, 0), J(.53, .59, .67, .85, .09, .08, 1.7, 1), J(.62, .63, .84, .89, .09, .08, 1.7, 3.4), J(.71, .48, .91, .67, .10, .20, 3.1, 0), J(.43, .48, .34, .67, .09, .18, 2.9, 2)] },
+  anti: { joints: POSES.fall.joints.map((j) => ({ ...j, px: 1 - j.px, tx: 1 - j.tx, phase: j.phase + Math.PI })) },
+  pixel: { joints: POSES.fall.joints.map((j) => ({ ...j, amp: 0 })) },
+};
 const V = `precision highp float;attribute vec2 p;uniform vec4 uJ[5];uniform vec3 uK[5];varying vec2 v;
 void main(){vec2 q=p;
   for(int i=0;i<5;i++){vec2 a=uJ[i].xy,d=uJ[i].zw-a;float len=length(d);if(len<.01)continue;
@@ -51,7 +57,7 @@ export function puppet(box, pose) {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  let loaded = false, glass = true, lost = false;
+  let now = pose, loaded = false, glass = true, lost = false;
   function take() {
     if (!img.naturalWidth || lost || gl.isContextLost()) return;
     // a power of two on each side, so that small sizes stay clean
@@ -60,6 +66,7 @@ export function puppet(box, pose) {
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    now = OTHERS[(img.src.match(/astro-(\w+)/) || [])[1]] || pose;
     glass = /astro-(fall|brace)/.test(img.src);
     if (!loaded) { loaded = true; box.append(canvas); box.classList.add('puppet'); }
   }
@@ -76,7 +83,7 @@ export function puppet(box, pose) {
       if (!loaded || lost) return;
       const want = Math.min(900, Math.round(wide * Math.min(devicePixelRatio || 1, 1.75) / .92));
       if (want !== size) { size = want; canvas.width = canvas.height = want; gl.viewport(0, 0, want, want); }
-      pose.joints.forEach((j, i) => {
+      now.joints.forEach((j, i) => {
         J4.set([j.px, j.py, j.tx, j.ty], i * 4);
         const t = clock * j.speed + j.phase;
         K3.set([j.r, j.amp * stir * (Math.sin(t) + .35 * Math.sin(t * 2.3 + 1)), j.amp * stir * .5 * Math.cos(t * 1.3)], i * 3);

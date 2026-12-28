@@ -2,10 +2,7 @@
 // and what the hole gives back is the Hiếu of some other universe. Find them all.
 const FACES = [
   { id: 'fall', src: 'img/astro-fall.webp' },
-  { id: 'cat', src: 'img/astro-cat.webp' },
-  { id: 'bones', src: 'img/astro-bones.webp' },
-  { id: 'diver', src: 'img/astro-diver.webp' },
-  { id: 'robot', src: 'img/astro-robot.webp' },
+  ...['cat', 'dragon', 'pixel', 'octo', 'bones', 'paper', 'anti', 'diver', 'maple', 'robot', 'stars', 'free'].map((id) => ({ id, src: `img/astro-${id}.webp` })),
 ];
 const SLICES = 150, SIDE = 640;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -121,7 +118,7 @@ export function multiverse({ button, canvas, radio, t, store, still, hole, place
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         all.map((pic, i) => ({ pic, a: i / all.length * Math.PI * 2 + k * 9 + k * k * 5 })).sort((p, q) => Math.sin(p.a) - Math.sin(q.a)).forEach(({ pic, a }) => {
-          const open = smooth(k * 6) * (1 - smooth((k - .82) / .18)), z = .8 + .3 * Math.sin(a), r = s * .46 * open, w = s * .23 * z * open;
+          const open = smooth(k * 6) * (1 - smooth((k - .82) / .18)), z = .8 + .3 * Math.sin(a), r = Math.min(s * .52, (innerWidth - h.x) * .84) * open, w = s * .19 * z * open;
           ctx.setTransform(d, 0, 0, d, (h.x + Math.cos(a) * r) * d, (h.y + Math.sin(a) * r * .42) * d);
           ctx.rotate(a * .5);
           ctx.drawImage(pic, -w / 2, -w / 2, w, w);

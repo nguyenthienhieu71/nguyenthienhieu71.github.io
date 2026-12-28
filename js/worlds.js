@@ -133,8 +133,14 @@ void main(){
 
 /* 3. A foam of universes. */
 const FOAM = TOOLS + `
-uniform vec4 uBub[9];
+uniform vec4 uBub[12];
+// each of them keeps its own laws, and the light inside has to obey them
 vec3 cosmos(vec2 q,float k){
+  float fold=0.;vec2 o=q;
+  if(k==6.)q+=.07*vec2(sin(q.y*8.+uT*1.3),cos(q.x*7.-uT));                                  // under water
+  else if(k==7.){vec2 g=vec2(q.x+q.y*.577,q.y*1.155)*3.2,i=floor(g),f=g-i;float s=step(f.x,f.y);i+=s*vec2(.33,.66)+(1.-s)*vec2(.66,.33);
+    fold=h21(i+9.);q=vec2(i.x-i.y*.5,i.y*.866)/3.2;}                                            // folded, never bent
+  else if(k==8.)q=(floor(q*11.)+.5)/11.;                                                    // space comes in steps
   float r=length(q),a=atan(q.y,q.x),s=fract(k*.37+.1);
   vec2 w=q*(2.+s*2.)+k*7.;float n=fbm(w+fbm(w*1.7+uT*.03)*1.6);
   vec3 A=pal(k*.17+.02),B=pal(k*.17+.42);
@@ -142,6 +148,18 @@ vec3 cosmos(vec2 q,float k){
   c+=A*smoothstep(.06,.0,abs(n-.52))*.75;
   float arm=.5+.5*cos((2.+mod(k,3.))*a+log(r+.03)*(5.+s*3.)-uT*.25);
   c+=mix(vec3(1.,.9,.75),A,.4)*exp(-r*4.2)*(.35+arm*arm*1.6)+vec3(1.,.9,.7)*exp(-r*r*70.)*1.2;
+  if(k==5.){                                                                                // cast in bronze: a sun, and rings around it
+    float R=length(o),b=atan(o.y,o.x)+uT*.05,d=R*9.,i=floor(d),t=fract(d);
+    float sun=smoothstep(.03,.0,R-.10-.13*pow(abs(cos(b*7.)),7.)),w=smoothstep(.06,.02,abs(t-.5)-.40);
+    float cut=i<2.?0.:mod(i,2.)<1.?step(.25,abs(sin(b*(12.+i*6.)+i))):step(.55,abs(sin(b*(10.+i*3.)-(t-.5)*3.*sign(sin(i*9.)))));
+    float m=max(sun,w*cut*step(2.,i));return vec3(.10,.035,.02)+vec3(.95,.52,.18)*m*(.10+.20*vn(o*4.+3.)+.35*exp(-R*R*6.))+vec3(1.,.35,.1)*exp(-R*5.)*.6;
+  }
+  if(k==6.)c=c*vec3(.35,.8,1.)*.6+vec3(.0,.07,.12)+vec3(.35,.95,1.)*pow(max(0.,1.-abs(sin(q.x*7.+2.*vn(q*4.+uT*.3))+sin(q.y*8.+2.*vn(q*3.-uT*.25)))),5.)*.35;
+  if(k==7.)return c*(.35+fold*.7)+mix(vec3(.55,.12,.05),vec3(.5,.42,.32),step(.45,fold))*(.10+.35*fold);
+  if(k==8.)return floor(c*4.+.5)/4.*.85;
+  if(k==9.){float l=dot(c,vec3(.3,.5,.2));return vec3(.30,.11,.42)*(1.-smoothstep(.0,.9,l))*1.25+vec3(.9,.25,.75)*smoothstep(.05,.0,abs(l-.45))*.4;}   // dark where ours is bright
+  if(k==10.){float g=sin(r*34.+fbm(q*3.)*9.);c=c*vec3(1.,.5,.2)*.55+vec3(.22,.07,.02)*(.6+.4*g)+vec3(1.,.45,.08)*smoothstep(.93,1.,g)*.45;}   // grown, ring by ring
+  if(k==11.)return c*vec3(.18,.16,.36)+stars(q*3.+5.,.5)*1.4+stars(q*6.,.4);
   return c+stars(q*1.8+k*3.,.22);
 }
 vec3 film(float c,vec2 p){float t=c*1.35+.9*fbm(p*2.2+vec2(uT*.06,-uT*.04));return pal(t*1.6)*(.55+.45*pal(t*3.1+.2));}
@@ -158,7 +176,7 @@ void main(){
       col=mix(col,in_+film(e,f/R+h*9.)*pow(1.-e,2.2)*1.1+vec3(1.)*smoothstep(.16,.05,length(f/R-vec2(-.4,.45)))*.6,B*(.75-.14*k));
     }
   }
-  for(int n=0;n<9;n++){
+  for(int n=0;n<12;n++){
     vec4 u=uBub[n];float k=float(n);if(u.w<=.001)continue;
     float b=dot(rd,u.xyz),h=b*b-dot(u.xyz,u.xyz)+u.w*u.w;
     float miss=sqrt(max(dot(u.xyz,u.xyz)-b*b,0.))/u.w;

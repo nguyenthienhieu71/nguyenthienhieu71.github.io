@@ -1,28 +1,100 @@
 // What each world needs besides its picture: where the bubbles are, who is in them, where your hand will be next.
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
 export const FACES = [1, 2, 3, 4, 5, 6];
-const PEOPLE = ['astro-fall', 'astro-cat', 'astro-robot', 'astro-diver', 'astro-bones'];
-// x, y, z, radius, who lives there
-const HOMES = [[0, 0, 5.2, 1.15, 0], [-2.7, 1.0, 6.6, 1.25, 1], [2.6, .95, 6.0, 1.0, 2], [1.75, -1.35, 5.0, .72, 3], [-1.55, -1.25, 5.6, .8, 4], [-4.4, -.7, 8.5, 1.5, -1], [4.5, -.6, 8.2, 1.35, -1], [.5, 2.35, 7.6, 1.05, -1], [-.9, .95, 9.5, .9, -1]];
+const PEOPLE = ['fall', 'cat', 'robot', 'diver', 'bones', 'dragon', 'octo', 'paper', 'pixel', 'anti', 'maple', 'stars', 'free'];
+// x, y, z, radius: one home each, in the same order. The last of them needs no home: no suit, no air, no bubble
+const HOMES = [[0, 0, 5.2, 1.1], [-2.5, .75, 6.6, 1.15], [2.45, .75, 6.0, .95], [1.7, -1.3, 5.0, .72], [-1.45, -1.25, 5.6, .8], [-4.7, -.55, 8.5, 1.5], [4.5, -.75, 8.2, 1.35], [.45, 2.05, 7.6, 1.0], [-1.75, 2.4, 9, .95], [2.85, 2.4, 8.8, 1.0], [.55, -2.15, 7, .8], [-5.1, 2.2, 8.8, 1.05]];
 
 export function createFate(canvas) {
-  const g = canvas.getContext('2d'), pics = {}, bub = new Float32Array(36), trail = [];
-  let sent = -99, from = 0, autoAt = 0;
+  const g = canvas.getContext('2d'), pics = {}, bub = new Float32Array(48), trail = [];
+  let sent = -99, from = 0, autoAt = 0, who = -1, since = 0, turn = 2, was = 0;
+  const near = new Float32Array(13), wake = [];                                       // how much each of them has your attention
   const pic = (n) => { if (!pics[n]) { const p = pics[n] = new Image(); p.src = `img/${n}.webp`; p.decode().then(() => { p.ok = true; }, () => {}); } return pics[n].ok ? pics[n] : null; };
   let shade = null;
   const signal = (clock) => { sent = clock; from = Math.random() * TAU; autoAt = clock + 9.5; };
+  /** The one who can breathe out there is not falling. Round all the other universes, and in and out between them. */
+  function flight(clock, W, cx, cy, m, f) {
+    const at = (t) => { const d = Math.sin(t * .37); return [cx + Math.min(m * .80, W * .40) * Math.sin(t * .46 + .4), cy - m * .02 + m * (W < innerHeight * .83 ? .55 : .24) * Math.sin(t * .71), d]; };
+    const [x, y, d] = at(clock), [x2, y2] = at(clock + .05);
+    return { x, y, vx: (x2 - x) * 20 / m, vy: (y2 - y) * 20 / m, z: 6.1 - d * 1.6, r: Math.min(m * .15, W * .2) * (1 + .28 * d), on: true };
+  }
+  function fly(p, { x, y, vx, vy, r }, clock, a, near, calm) {
+    if (a < .01) { wake.length = 0; return; }
+    const s = r * (2.1 + .3 * near), way = clamp(vx / .035, -1, 1), last = wake[wake.length - 1];
+    if (!calm && (!last || clock - last[2] > .016 || clock < last[2])) {
+      if (last && Math.abs(clock - last[2]) > .5) wake.length = 0;
+      wake.push([x - way * s * .22, y + s * .30, clock, Math.random() - .5, Math.random() - .5, s]); if (wake.length > 130) wake.shift();
+    }
+    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt';
+    wake.forEach(([wx, wy, t, e, q, w], i) => {                        // three strands, wound round each other
+      const age = (clock - t) / 2.1, k = a * Math.max(0, 1 - age) ** 1.6; if (k < .01) return;
+      const nx = wake[i + 1]; 
+      if (nx) {
+        const L = Math.hypot(nx[0] - wx, nx[1] - wy) || 1, ox = -(nx[1] - wy) / L, oy = (nx[0] - wx) / L;
+        for (let j = 0; j < 3; j++) {
+          const b1 = w * (.02 + .07 * age) * Math.sin(t * 7 + j * TAU / 3), b2 = w * (.02 + .07 * (clock - nx[2]) / 2.1) * Math.sin(nx[2] * 7 + j * TAU / 3);
+          g.strokeStyle = j ? `rgba(255,${190 - 70 * age},${120 - 80 * age},${k * .95})` : `rgba(150,220,255,${k * .8})`; g.lineWidth = .6 + w * .012 * (1 - age);
+          g.beginPath(); g.moveTo(wx + ox * b1, wy + oy * b1); g.lineTo(nx[0] + ox * b2, nx[1] + oy * b2); g.stroke();
+        }
+      }
+      const b = (.6 + .4 * Math.sin(clock * 9 + i * 2.4)) * k, h = (.9 + 1.8 * Math.abs(e)) * (1 + w / 160), px = wx + e * w * (.22 + age * .8), py = wy + q * w * (.22 + age * .8);
+      g.fillStyle = i % 4 ? `rgba(255,205,120,${b})` : `rgba(170,230,255,${b})`; g.beginPath(); g.moveTo(px, py - h * 2.4); g.lineTo(px + h * .6, py); g.lineTo(px, py + h * 2.4); g.lineTo(px - h * .6, py); g.fill();
+    });
+    g.restore();
+    // turning round is a real turn: the picture narrows, and comes back facing the other way
+    g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(clamp(vy / .4, -.4, .4) * -way + Math.sin(clock * 1.3) * .04);
+    g.scale(-(Math.abs(way) < .3 ? (way < 0 ? -.3 : .3) : way), 1); g.drawImage(p, -s / 2, -s / 2, s, s); g.restore();
+  }
+  /** everyone at home. Point at one and they say who they are; point at nobody and they take turns. */
+  function crowd(f, clock, cx, cy, m, ptr, calm, name, shy) {
+    const W = canvas.clientWidth, dt = Math.min(.05, Math.max(0, clock - was)), open = smooth((f - .44) / .03) * (1 - smooth((f - .74) / .03)); was = clock;
+    const free = flight(clock, W, cx, cy, m, f);
+    const at = PEOPLE.map((id, i) => { if (id === 'free') return { id, i, ...free }; const z = bub[i * 4 + 2], r = bub[i * 4 + 3], k = 1.5 / z * m; return { id, i, z, r: r * k, x: cx + bub[i * 4] * k, y: cy - bub[i * 4 + 1] * k, on: z > 1.2 && r > .05 }; });
+    const seen = (p) => p.on && p.x > p.r * .3 && p.x < W - p.r * .3 && p.y > 70 && !shy(p.x, p.y + p.r * .5);
+    if (open > .5) {
+      let hit = -1;
+      if (ptr) at.forEach((p) => { if (p.on && Math.hypot(ptr[0] - p.x, ptr[1] - p.y) < p.r && (hit < 0 || p.z < at[hit].z)) hit = p.i; });
+      if (hit >= 0) { if (hit !== who) { who = hit; since = clock; } }
+      else if (who < 0 || clock - since > 3.2) { for (let j = 0; j < 13; j++) { turn = (turn + 5) % 13; if (seen(at[turn])) break; } who = turn; since = clock; }
+    } else who = -1;
+    near.forEach((v, i) => { near[i] = calm ? +(i === who) : v + ((i === who) - v) * (1 - Math.exp(-dt * 7)); });
+    at.sort((p, q) => q.z - p.z).forEach(({ id, i, z, r, x, y, on }) => {
+      const p = on && pic(`astro-${id}`); if (!p) return;
+      if (id === 'free') { fly(p, free, clock, smooth((f - .42) / .05) * (1 - smooth((f - .84) / .05)), near[i], calm); return; }
+      const a = smooth((f - .39 - i * .009) / .05) * smooth((z - 1.4) / 1.2), s = r * (1.22 + .28 * near[i]);
+      g.save(); g.globalAlpha = a; g.translate(x + Math.sin(clock * .9 + i) * s * .05, y + Math.cos(clock * .7 + i * 2) * s * .05);
+      if (id === 'pixel') { g.imageSmoothingEnabled = false; g.rotate(Math.round(Math.sin(clock * .4 + i) * 2) * .12); }   // no such thing as a small angle in there
+      else g.rotate((id === 'anti' ? -1 : 1) * Math.sin(clock * .4 + i * 1.7) * .3);
+      g.drawImage(p, -s / 2, -s / 2, s, s); g.restore();
+    });
+    if (who < 0) return;
+    const p = at.find((q) => q.i === who), [title, line] = name(p.id), k = near[who] * open, big = W < 700 ? 16 : 20, small = W < 700 ? 13 : 15;
+    if (k < .03) return;
+    g.save(); g.textAlign = 'center'; g.globalAlpha = k;
+    // a line of theirs may be longer than the phone is wide
+    g.font = `400 ${small}px "Be Vietnam Pro",sans-serif`;
+    const rows = [''], room = Math.min(W - 40, 340); line.split(' ').forEach((w) => { const t = `${rows[rows.length - 1]} ${w}`.trim(); if (g.measureText(t).width > room && rows[rows.length - 1]) rows.push(w); else rows[rows.length - 1] = t; });
+    let wide = Math.max(...rows.map((t) => g.measureText(t).width)); g.font = `800 ${big}px Anybody,sans-serif`; wide = Math.max(wide, g.measureText(title).width) + 28;
+    const tall = big * 1.5 + rows.length * small * 1.45 + 14, x = clamp(p.x, wide / 2 + 8, W - wide / 2 - 8), H = canvas.clientHeight;
+    let y = p.y + p.r * .62; if (y + tall > H - 12 || shy(x, y + tall)) y = p.y - p.r * .62 - tall; y = Math.max(74, y);
+    g.fillStyle = 'rgba(6,5,11,.80)'; g.beginPath(); g.roundRect(x - wide / 2, y, wide, tall, 9); g.fill();
+    g.fillStyle = '#c9b0ff'; g.fillText(title, x, y + big * 1.3); g.fillStyle = '#f6efe6'; g.font = `400 ${small}px "Be Vietnam Pro",sans-serif`;
+    rows.forEach((t, i) => g.fillText(t, x, y + big * 1.5 + small * (1.1 + i * 1.45))); g.restore();
+  }
   return {
     signal(clock) { if (clock - sent > 5.2) signal(clock); },
-    ready(n) { if (n === 3) PEOPLE.forEach(pic); },
+    ready(n) { if (n === 3) PEOPLE.forEach((p) => pic(`astro-${p}`)); },
     /** numbers for the shaders */
     state(n, f, clock) {
       if (n === 4 && f > .36 && f < .66 && clock > autoAt) signal(clock);
       if (n === 3) {
         // away from them all, and then back into one
-        const out = smooth((f - .58) / .16) * 5.5, back = smooth((f - .78) / .14);
-        HOMES.forEach(([x, y, z, r], i) => {
+        const out = smooth((f - .36) / .1) * 1.5 + smooth((f - .58) / .16) * 4.2, back = smooth((f - .78) / .14);
+        const tall = innerHeight > innerWidth * 1.2 ? 1 : 0;                 // on a phone they stand above one another, not side by side
+        HOMES.forEach(([hx, hy, z, hr], i) => {
+          const x = hx * (1 - .30 * tall), y = hy * (1 + 1.05 * tall) + (i === 5 || i === 6 ? -.5 * tall : 0), r = hr * (1 + (i ? .28 : .08) * tall);
           const a = clock * .21 + i * 2.1, zz = z + out * (i ? 1 : 1 - back) - (i ? 0 : back * 4.4);
-          bub.set([x * mix(1, i ? 1.25 : 0, back) + Math.sin(a) * .10, y + Math.cos(a * .8) * .10, zz, r * smooth((f - .34 - i * .012) / .07) * (1 + .015 * Math.sin(clock * 1.7 + i))], i * 4);
+          bub.set([x * mix(1, i ? 1.25 : 0, back) + Math.sin(a) * .10, y + Math.cos(a * .8) * .10, zz, r * smooth((f - .34 - i * .009) / .07) * (1 + .16 * near[i]) * (1 + .015 * Math.sin(clock * 1.7 + i))], i * 4);
         });
       }
       return { fx: [Math.min(99, clock - sent), from, 0, 0], bub };
@@ -37,15 +109,8 @@ export function createFate(canvas) {
       g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(Math.sin(clock * .5) * .06); g.drawImage(shade, -s / 2, -s / 2, s, s); g.restore();
     },
     /** drawn on the flat canvas over space; at: centre and scale on screen */
-    draw(n, f, clock, { x: cx, y: cy, m, ptr, calm }) {
-      if (n === 3 && f > .36 && f < .9) {
-        HOMES.forEach(([, , , , who], i) => {
-          const z = bub[i * 4 + 2], r = bub[i * 4 + 3], p = who >= 0 && pic(PEOPLE[who]); if (!p || z < 1.2 || r < .05) return;
-          const k = 1.5 / z * m, s = r * k * 1.12, x = cx + bub[i * 4] * k, y = cy - bub[i * 4 + 1] * k, a = smooth((f - .39 - i * .012) / .05) * smooth((z - 1.4) / 1.2);
-          g.save(); g.globalAlpha = a; g.translate(x + Math.sin(clock * .9 + i) * s * .05, y + Math.cos(clock * .7 + i * 2) * s * .05); g.rotate(Math.sin(clock * .4 + i * 1.7) * .3);
-          g.drawImage(p, -s / 2, -s / 2 * p.height / p.width, s, s * p.height / p.width); g.restore();
-        });
-      }
+    draw(n, f, clock, { x: cx, y: cy, m, ptr, calm, name, shy }) {
+      if (n === 3 && f > .36 && f < .9) crowd(f, clock, cx, cy, m, ptr, calm, name, shy);
       if (n === 1 && f > .05 && f < .9 && !calm && ptr) {
         // straight-line and curve fitting is all it takes to look like a prophet
         const last = trail[trail.length - 1];

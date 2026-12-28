@@ -56,7 +56,7 @@ const VI = {
   'f2.c.h': "Sáu chiều nữa có thể đang cuộn trong từng điểm.", 'f2.c.p': "Đây là lát cắt của một đa tạp Calabi–Yau, hình dạng mà lý thuyết dây cần đến. Chưa ai quan sát được những chiều này.",
   'f3.n': "Đa vũ trụ",
   'f3.a.h': "Mỗi lần gieo, thế giới rẽ nhánh.", 'f3.a.p': "Theo cách hiểu của Hugh Everett, xúc xắc ra đủ cả sáu mặt. Bạn chỉ đang ở nhánh thấy mặt 3.",
-  'f3.b.h': "Ở đâu đó có một Hiếu khác.", 'f3.b.p': "Mèo, người máy, thợ lặn. Mỗi bong bóng là một vũ trụ, và trong đó cũng có người đang rơi.",
+  'f3.b.h': "Ở đâu đó có một Hiếu khác.", 'f3.b.p': "Rồng, bạch tuộc, giấy gấp, cả một chòm sao. Mỗi bong bóng có luật vật lý riêng, và trong đó cũng có người đang rơi. Trỏ hoặc chạm vào để làm quen.",
   'f3.c.h': "Nhiều đến mức đếm không xuể.", 'f3.c.p': "Lý thuyết dây gợi ý khoảng 10⁵⁰⁰ kiểu vũ trụ khác nhau. Bạn sắp rơi trở lại đúng một cái.",
   'f4.n': "Khu rừng đen",
   'f4.a.h': "Vũ trụ là một khu rừng đen.", 'f4.a.p': "Trong tiểu thuyết của Lưu Từ Hân, mỗi nền văn minh là một thợ săn bước đi thật khẽ. Rê chuột để soi đèn. Có thứ đang nhìn lại bạn.",
@@ -75,7 +75,15 @@ const VI = {
   'mv.bones': 'Hiếu, vũ trụ cũ kỹ', 'mv.bonesText': 'Chờ build xong từ thời Big Bang trước.',
   'mv.diver': 'Hiếu, vũ trụ dưới biển', 'mv.diverText': 'Hai vạn dặm dưới chân trời sự kiện.',
   'mv.robot': 'Hiếu, vũ trụ máy móc', 'mv.robotText': 'Lỗi 0x71: không tìm thấy mặt đất.',
-  'mv.all': 'Hội đồng Hiếu đã đủ người', 'mv.allText': 'Năm vũ trụ, một hố đen, không ai mang theo dây dù.',
+  'mv.dragon': "Hiếu, vũ trụ con Rồng", 'mv.dragonText': "Con Rồng cháu Tiên, theo nghĩa đen.",
+  'mv.octo': "Hiếu, vũ trụ tám tay", 'mv.octoText': "Tám tay, vẫn không kịp nắm lấy cái gì.",
+  'mv.paper': "Hiếu, vũ trụ giấy", 'mv.paperText': "Không gian cong à? Ở đây chỉ gấp thôi.",
+  'mv.pixel': "Hiếu, vũ trụ 8-bit", 'mv.pixelText': "Hết mạng rồi. Bỏ thêm xu để rơi tiếp.",
+  'mv.anti': "Hiếu, vũ trụ phản vật chất", 'mv.antiText': "Đừng bắt tay mình. Thật đấy.",
+  'mv.maple': "Hiếu, vũ trụ cây cối", 'mv.mapleText': "Rơi chậm lắm. Mình có cả mùa thu.",
+  'mv.stars': "Hiếu, vũ trụ chòm sao", 'mv.starsText': "Bạn đang nhìn mình của nhiều năm trước.",
+  'mv.free': "Hiếu, vũ trụ không cần mũ", 'mv.freeText': "Hít một hơi chân không. Mình đâu có rơi, mình đang bay.",
+  'mv.all': 'Hội đồng Hiếu đã đủ người', 'mv.allText': 'Mười ba vũ trụ, một hố đen, và chỉ một người biết bay.',
 };
 $$('[data-t]').forEach((e) => { VI[e.dataset.t] = e.textContent; });
 $$('[data-ta]').forEach((e) => { VI[e.dataset.ta] = e.getAttribute('aria-label'); });
@@ -388,6 +396,8 @@ function rolling(v) {
   $$('#h-dice .l').forEach((l, i) => { l.style.setProperty('--d', `${(i * 28 + Math.random() * 160).toFixed(0)}ms`); l.style.setProperty('--r', `${(Math.random() < .5 ? -1 : 1) * (2 + Math.floor(Math.random() * 3)) * 360}deg`); });
   $('#act1').classList.toggle('rolling', v);
 }
+// where the words are, nobody should be standing
+const taleAt = (x, y) => { const [el] = TALES[1], b = el.getBoundingClientRect(); return el.style.visibility !== 'hidden' && x > b.left - 20 && x < b.right + 20 && y > b.top - 10; };
 const TALES = $$('.tale').map((el) => [el]), TALE = [[.05, .335], [.38, .645], [.69, .93]], LONG_TALE = [[.032, .130], [.149, .251], [.286, .385], [.423, .499], [.521, .582], [.612, .680], [.697, .758], [.780, .838], [.862, .910]];
 let told = '';
 function tell() {
@@ -567,7 +577,7 @@ function tick(now) {
     });
   } else living.clear();
   if (S.god && S.god.u < .8) { const u = S.god.u, m = Math.min(vw, vh), q = px(S.god), k = smooth((u - .06) / .34); fate.pilgrim(q.x + m * mix(.20, .02, k) * q.zoom, q.y + m * mix(.30, .13, k), m * mix(.13, .022, k), S.god.a * smooth((u - .04) / .05) * (1 - smooth((u - .34) / .08)), clock); }
-  if (S.fate) { const q = px(S.fate); fate.draw(S.fate.n, S.fate.f, clock, { x: q.x, y: q.y, m: Math.min(vw, vh) * q.zoom, ptr: ptr.want ? [(ptr.tx + 1) / 2 * vw, (1 - ptr.ty) / 2 * vh] : null, calm: still() }); }
+  if (S.fate) { const q = px(S.fate); fate.draw(S.fate.n, S.fate.f, clock, { x: q.x, y: q.y, m: Math.min(vw, vh) * q.zoom, ptr: ptr.want ? [(ptr.tx + 1) / 2 * vw, (1 - ptr.ty) / 2 * vh] : null, calm: still(), name: (id) => [t(`mv.${id}`), t(`mv.${id}Text`)], shy: taleAt }); }
   if (space) {
     const m = Math.min(vw, vh);
     space.draw(S.L, {

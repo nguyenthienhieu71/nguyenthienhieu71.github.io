@@ -2,7 +2,7 @@
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const R = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
-const FLOTSAM = ['junk-mug', 'junk-laptop', 'junk-disc', 'junk-keys', 'junk-clock', 'junk-sat', 'astro-cat', 'astro-robot', 'astro-diver', 'astro-bones'];
+const FLOTSAM = ['junk-mug', 'junk-laptop', 'junk-disc', 'junk-keys', 'junk-clock', 'junk-sat', 'astro-cat', 'astro-robot', 'astro-diver', 'astro-bones', 'astro-dragon', 'astro-octo', 'astro-paper', 'astro-pixel', 'astro-maple', 'astro-stars'];
 
 export function life(canvas, { swallowed }) {
   const g = canvas.getContext('2d');
