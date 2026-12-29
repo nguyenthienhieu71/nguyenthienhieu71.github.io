@@ -24,7 +24,15 @@ export function multiverse({ button, canvas, radio, t, store, still, hole, place
     }
     return pics.get(i);
   };
-  const next = () => (now + 1) % FACES.length;                         // in order, so that the number under each of them counts up
+  // shuffled like a deck of cards: no telling who is next, and nobody twice until everyone has been
+  let deck = [];
+  const next = () => {
+    if (!deck.length) {
+      deck = FACES.map((_, i) => i).filter((i) => i !== now);
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    }
+    return deck[0];
+  };
 
   function say(title, text, ms = 4200) {
     clearTimeout(hush);
@@ -142,7 +150,7 @@ export function multiverse({ button, canvas, radio, t, store, still, hole, place
         gulp(); wave(h.x, h.y);
         await wait(620);
       }
-      now = to;
+      now = to; deck.shift();
       met.add(FACES[to].id);
       store.set('met', [...met].join(','));
       img.src = FACES[to].src;
