@@ -101,6 +101,7 @@ export default {
   'mv.anti': "Hiếu, the antimatter universe", 'mv.antiText': "Do not shake my hand. Seriously.",
   'mv.maple': "Hiếu, the woodland universe", 'mv.mapleText': "Falling slowly. I have all autumn.",
   'mv.stars': "Hiếu, the constellation universe", 'mv.starsText': "You are seeing me as I was, years ago.",
+  'mv.hyper': "Hiếu, the four-dimensional universe", 'mv.hyperText': "I just turned half way round through the fourth dimension. My right hand is now my left.",
   'mv.free': "Hiếu, no helmet needed", 'mv.freeText': "A deep breath of vacuum. I am not falling. I am flying.",
-  'mv.all': 'The Council of Hiếu is complete', 'mv.allText': 'Thirteen universes, one black hole, and only one of us can fly.',
+  'mv.all': 'The Council of Hiếu is complete', 'mv.allText': 'Fourteen universes, one black hole, and only one of us can fly.',
 };

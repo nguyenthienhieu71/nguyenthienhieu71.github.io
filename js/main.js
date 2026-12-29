@@ -82,8 +82,9 @@ const VI = {
   'mv.anti': "Hiếu, vũ trụ phản vật chất", 'mv.antiText': "Đừng bắt tay mình. Thật đấy.",
   'mv.maple': "Hiếu, vũ trụ cây cối", 'mv.mapleText': "Rơi chậm lắm. Mình có cả mùa thu.",
   'mv.stars': "Hiếu, vũ trụ chòm sao", 'mv.starsText': "Bạn đang nhìn mình của nhiều năm trước.",
+  'mv.hyper': "Hiếu, vũ trụ bốn chiều", 'mv.hyperText': "Mình vừa xoay nửa vòng qua chiều thứ tư. Tay phải thành tay trái rồi.",
   'mv.free': "Hiếu, vũ trụ không cần mũ", 'mv.freeText': "Hít một hơi chân không. Mình đâu có rơi, mình đang bay.",
-  'mv.all': 'Hội đồng Hiếu đã đủ người', 'mv.allText': 'Mười ba vũ trụ, một hố đen, và chỉ một người biết bay.',
+  'mv.all': 'Hội đồng Hiếu đã đủ người', 'mv.allText': 'Mười bốn vũ trụ, một hố đen, và chỉ một người biết bay.',
 };
 $$('[data-t]').forEach((e) => { VI[e.dataset.t] = e.textContent; });
 $$('[data-ta]').forEach((e) => { VI[e.dataset.ta] = e.getAttribute('aria-label'); });

@@ -2,7 +2,7 @@
 // and what the hole gives back is the Hiếu of some other universe. Find them all.
 const FACES = [
   { id: 'fall', src: 'img/astro-fall.webp' },
-  ...['cat', 'dragon', 'pixel', 'octo', 'bones', 'paper', 'anti', 'diver', 'maple', 'robot', 'stars', 'free'].map((id) => ({ id, src: `img/astro-${id}.webp` })),
+  ...['cat', 'dragon', 'pixel', 'octo', 'bones', 'paper', 'anti', 'diver', 'maple', 'robot', 'stars', 'hyper', 'free'].map((id) => ({ id, src: `img/astro-${id}.webp` })),
 ];
 const SLICES = 150, SIDE = 640;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

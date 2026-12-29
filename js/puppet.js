@@ -1,5 +1,6 @@
 // The drawing is one flat picture. Laid on a fine net with a few joints under it, it can move its arms,
 // kick, turn its lamp-lit side to whatever is shining, and carry the hole in its visor.
+import { hyper } from './hyper.js';
 const J = (px, py, tx, ty, r, amp, speed, phase) => ({ px, py, tx, ty, r, amp, speed, phase });
 export const POSES = {
   fall: { visor: [.212, .345, .058, .072], joints: [J(.33, .31, .42, .09, .10, .20, 1.5, 0), J(.23, .54, .35, .81, .10, .15, 1.15, 2), J(.565, .53, .91, .62, .11, .12, .95, 1), J(.52, .64, .82, .91, .11, .10, 1.2, 3.4), J(.40, .39, .63, .20, .07, .24, 1.9, .6)] },
@@ -11,6 +12,7 @@ export const POSES = {
 const OTHERS = {
   free: { joints: [J(.41, .29, .14, .16, .10, .09, 1.3, 0), J(.53, .59, .67, .85, .09, .08, 1.7, 1), J(.62, .63, .84, .89, .09, .08, 1.7, 3.4), J(.71, .48, .91, .67, .10, .20, 3.1, 0), J(.43, .48, .34, .67, .09, .18, 2.9, 2)] },
   anti: { joints: POSES.fall.joints.map((j) => ({ ...j, px: 1 - j.px, tx: 1 - j.tx, phase: j.phase + Math.PI })) },
+  hyper: { live: true, joints: POSES.fall.joints.map((j) => ({ ...j, amp: 0 })) },
   pixel: { joints: POSES.fall.joints.map((j) => ({ ...j, amp: 0 })) },
 };
 const V = `precision highp float;attribute vec2 p;uniform vec4 uJ[5];uniform vec3 uK[5];varying vec2 v;
@@ -70,6 +72,16 @@ export function puppet(box, pose) {
     glass = /astro-(fall|brace)/.test(img.src);
     if (!loaded) { loaded = true; box.append(canvas); box.classList.add('puppet'); }
   }
+  let film = null, odd = 0;
+  // one of them does not hold still for a picture: he is drawn again, a dimension down, every other frame
+  function relive(clock) {
+    if (odd++ % 2) return;
+    film ||= Object.assign(document.createElement('canvas'), { width: 640, height: 640 }).getContext('2d');
+    film.clearRect(0, 0, 640, 640);
+    if (!hyper(film, 320, 320, 500, clock)) return;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, film.canvas);
+  }
   img.addEventListener('load', () => img.decode().then(take, () => {}));
   if (img.complete) img.decode().then(take, () => {});
   canvas.addEventListener('webglcontextlost', () => { lost = true; box.classList.remove('puppet'); canvas.remove(); });
@@ -81,6 +93,7 @@ export function puppet(box, pose) {
     /** light: { col, side, dir:[x,y down], pow }, stir: how hard he is moving */
     draw(clock, light, stir = 1) {
       if (!loaded || lost) return;
+      if (now.live) relive(clock);
       const want = Math.min(900, Math.round(wide * Math.min(devicePixelRatio || 1, 1.75) / .92));
       if (want !== size) { size = want; canvas.width = canvas.height = want; gl.viewport(0, 0, want, want); }
       now.joints.forEach((j, i) => {

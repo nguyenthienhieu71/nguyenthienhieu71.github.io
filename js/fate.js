@@ -1,14 +1,16 @@
+import { hyper } from './hyper.js';
 // What each world needs besides its picture: where the bubbles are, who is in them, where your hand will be next.
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
 export const FACES = [1, 2, 3, 4, 5, 6];
-const PEOPLE = ['fall', 'cat', 'robot', 'diver', 'bones', 'dragon', 'octo', 'paper', 'pixel', 'anti', 'maple', 'stars', 'free'];
+const PEOPLE = ['fall', 'cat', 'robot', 'diver', 'bones', 'dragon', 'octo', 'paper', 'pixel', 'anti', 'maple', 'stars', 'hyper', 'free'];
 // x, y, z, radius: one home each, in the same order. The last of them needs no home: no suit, no air, no bubble
-const HOMES = [[0, 0, 5.2, 1.1], [-2.5, .75, 6.6, 1.15], [2.45, .75, 6.0, .95], [1.7, -1.3, 5.0, .72], [-1.45, -1.25, 5.6, .8], [-4.7, -.55, 8.5, 1.5], [4.5, -.75, 8.2, 1.35], [.45, 2.05, 7.6, 1.0], [-1.75, 2.4, 9, .95], [2.85, 2.4, 8.8, 1.0], [.55, -2.15, 7, .8], [-5.1, 2.2, 8.8, 1.05]];
+const HOMES = [[0, 0, 5.2, 1.1], [-2.5, .75, 6.6, 1.15], [2.45, .75, 6.0, .95], [1.7, -1.3, 5.0, .72], [-1.45, -1.25, 5.6, .8], [-4.7, -.55, 8.5, 1.5], [4.5, -.75, 8.2, 1.35], [.45, 2.05, 7.6, 1.0], [-1.75, 2.4, 9, .95], [2.85, 2.4, 8.8, 1.0], [-.75, -2.05, 7, .62], [-5.1, 2.2, 8.8, 1.05], [.30, -1.20, 4.4, .60]];
 
+const late = (i) => (i === 12 ? 2 : i);                                  // who comes in when
 export function createFate(canvas) {
-  const g = canvas.getContext('2d'), pics = {}, bub = new Float32Array(48), trail = [];
+  const g = canvas.getContext('2d'), pics = {}, bub = new Float32Array(52), trail = [];
   let sent = -99, from = 0, autoAt = 0, who = -1, since = 0, turn = 2, was = 0;
-  const near = new Float32Array(13), wake = [];                                       // how much each of them has your attention
+  const near = new Float32Array(14), wake = [];                                       // how much each of them has your attention
   const pic = (n) => { if (!pics[n]) { const p = pics[n] = new Image(); p.src = `img/${n}.webp`; p.decode().then(() => { p.ok = true; }, () => {}); } return pics[n].ok ? pics[n] : null; };
   let shade = null;
   const signal = (clock) => { sent = clock; from = Math.random() * TAU; autoAt = clock + 9.5; };
@@ -55,13 +57,14 @@ export function createFate(canvas) {
       let hit = -1;
       if (ptr) at.forEach((p) => { if (p.on && Math.hypot(ptr[0] - p.x, ptr[1] - p.y) < p.r && (hit < 0 || p.z < at[hit].z)) hit = p.i; });
       if (hit >= 0) { if (hit !== who) { who = hit; since = clock; } }
-      else if (who < 0 || clock - since > 3.2) { for (let j = 0; j < 13; j++) { turn = (turn + 5) % 13; if (seen(at[turn])) break; } who = turn; since = clock; }
+      else if (who < 0 || clock - since > 3.2) { for (let j = 0; j < 14; j++) { turn = (turn + 5) % 14; if (seen(at[turn])) break; } who = turn; since = clock; }
     } else who = -1;
     near.forEach((v, i) => { near[i] = calm ? +(i === who) : v + ((i === who) - v) * (1 - Math.exp(-dt * 7)); });
     at.sort((p, q) => q.z - p.z).forEach(({ id, i, z, r, x, y, on }) => {
       const p = on && pic(`astro-${id}`); if (!p) return;
       if (id === 'free') { fly(p, free, clock, smooth((f - .42) / .05) * (1 - smooth((f - .84) / .05)), near[i], calm); return; }
-      const a = smooth((f - .39 - i * .009) / .05) * smooth((z - 1.4) / 1.2), s = r * (1.22 + .28 * near[i]);
+      const a = smooth((f - .39 - late(i) * .006) / .05) * smooth((z - 1.4) / 1.2), s = r * (1.22 + .28 * near[i]);
+      if (id === 'hyper') { hyper(g, x, y, r * (2.35 + .4 * near[i]), calm ? 2 : clock, a, near[i]); return; }              // no bubble is big enough for that house
       g.save(); g.globalAlpha = a; g.translate(x + Math.sin(clock * .9 + i) * s * .05, y + Math.cos(clock * .7 + i * 2) * s * .05);
       if (id === 'pixel') { g.imageSmoothingEnabled = false; g.rotate(Math.round(Math.sin(clock * .4 + i) * 2) * .12); }   // no such thing as a small angle in there
       else g.rotate((id === 'anti' ? -1 : 1) * Math.sin(clock * .4 + i * 1.7) * .3);
@@ -94,7 +97,7 @@ export function createFate(canvas) {
         HOMES.forEach(([hx, hy, z, hr], i) => {
           const x = hx * (1 - .30 * tall), y = hy * (1 + 1.05 * tall) + (i === 5 || i === 6 ? -.5 * tall : 0), r = hr * (1 + (i ? .28 : .08) * tall);
           const a = clock * .21 + i * 2.1, zz = z + out * (i ? 1 : 1 - back) - (i ? 0 : back * 4.4);
-          bub.set([x * mix(1, i ? 1.25 : 0, back) + Math.sin(a) * .10, y + Math.cos(a * .8) * .10, zz, r * smooth((f - .34 - i * .009) / .07) * (1 + .16 * near[i]) * (1 + .015 * Math.sin(clock * 1.7 + i))], i * 4);
+          bub.set([x * mix(1, i ? 1.25 : 0, back) + Math.sin(a) * .10, y + Math.cos(a * .8) * .10, zz, r * smooth((f - .34 - late(i) * .006) / .07) * (1 + .16 * near[i]) * (1 + .015 * Math.sin(clock * 1.7 + i))], i * 4);
         });
       }
       return { fx: [Math.min(99, clock - sent), from, 0, 0], bub };

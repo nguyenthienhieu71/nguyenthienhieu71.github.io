@@ -133,7 +133,7 @@ void main(){
 
 /* 3. A foam of universes. */
 const FOAM = TOOLS + `
-uniform vec4 uBub[12];
+uniform vec4 uBub[13];
 // each of them keeps its own laws, and the light inside has to obey them
 vec3 cosmos(vec2 q,float k){
   float fold=0.;vec2 o=q;
@@ -160,6 +160,11 @@ vec3 cosmos(vec2 q,float k){
   if(k==9.){float l=dot(c,vec3(.3,.5,.2));return vec3(.30,.11,.42)*(1.-smoothstep(.0,.9,l))*1.25+vec3(.9,.25,.75)*smoothstep(.05,.0,abs(l-.45))*.4;}   // dark where ours is bright
   if(k==10.){float g=sin(r*34.+fbm(q*3.)*9.);c=c*vec3(1.,.5,.2)*.55+vec3(.22,.07,.02)*(.6+.4*g)+vec3(1.,.45,.08)*smoothstep(.93,1.,g)*.45;}   // grown, ring by ring
   if(k==11.)return c*vec3(.18,.16,.36)+stars(q*3.+5.,.5)*1.4+stars(q*6.,.4);
+  if(k==12.){                                                                               // one more direction than there is room for
+    vec3 g=vec3(.02,.01,.05);float t=uT*.11;
+    for(int i=0;i<4;i++){float e=fract(float(i)*.25+t),z=exp2(e*3.-1.6);vec2 b=abs(q*rot(e*1.57+t))/z;float d=abs(max(b.x,b.y)-.5)*z;g+=pal(e+.55)*(.004/(d+.006)+.05*smoothstep(.12,.0,d))*sin(e*3.1416);}
+    return g+stars(q*2.+9.,.3)*.8;
+  }
   return c+stars(q*1.8+k*3.,.22);
 }
 vec3 film(float c,vec2 p){float t=c*1.35+.9*fbm(p*2.2+vec2(uT*.06,-uT*.04));return pal(t*1.6)*(.55+.45*pal(t*3.1+.2));}
@@ -176,7 +181,7 @@ void main(){
       col=mix(col,in_+film(e,f/R+h*9.)*pow(1.-e,2.2)*1.1+vec3(1.)*smoothstep(.16,.05,length(f/R-vec2(-.4,.45)))*.6,B*(.75-.14*k));
     }
   }
-  for(int n=0;n<12;n++){
+  for(int n=0;n<13;n++){
     vec4 u=uBub[n];float k=float(n);if(u.w<=.001)continue;
     float b=dot(rd,u.xyz),h=b*b-dot(u.xyz,u.xyz)+u.w*u.w;
     float miss=sqrt(max(dot(u.xyz,u.xyz)-b*b,0.))/u.w;
