@@ -24,10 +24,7 @@ export function multiverse({ button, canvas, radio, t, store, still, hole, place
     }
     return pics.get(i);
   };
-  const next = () => {
-    const fresh = FACES.findIndex((f) => !met.has(f.id));
-    return fresh >= 0 ? fresh : (now + 1) % FACES.length;
-  };
+  const next = () => (now + 1) % FACES.length;                         // in order, so that the number under each of them counts up
 
   function say(title, text, ms = 4200) {
     clearTimeout(hush);
@@ -152,7 +149,7 @@ export function multiverse({ button, canvas, radio, t, store, still, hole, place
       if (!still()) { await img.decode().catch(() => {}); await play(pic, '#8fdcff', 1100, true); }
       button.style.opacity = '';
       canvas.style.display = 'none';
-      say(`${t(`mv.${FACES[to].id}`)} (${met.size}/${FACES.length})`, t(`mv.${FACES[to].id}Text`));
+      say(`${t(`mv.${FACES[to].id}`)} (${to + 1}/${FACES.length})`, t(`mv.${FACES[to].id}Text`));
       if (first && met.size === FACES.length) { await wait(3000); await council(); }
     } catch (e) {
       console.warn('multiverse', e);
