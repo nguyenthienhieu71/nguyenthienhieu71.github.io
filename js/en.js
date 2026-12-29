@@ -1,7 +1,7 @@
 export default {
   skip: 'Skip to the projects', mark: 'Thiện Hiếu, back to top', nav: 'Stops', motion: 'Pause motion', sound: 'Music: Still Falling', 'sound.t': 'Music', astro: 'Touch the astronaut',
   'nav.hole': 'Black hole', 'nav.work': 'Projects', 'nav.stack': 'Tools', 'nav.bang': 'Contact',
-  'route.worm': 'Wormhole', 'route.star': 'Neutron star', 'route.bang': 'Big Bang',
+  'drift.me': 'Hiếu', 'drift.earth': 'Earth', 'drift.all': 'Universe', 'drift.y': '{y} y {d} d', 'drift.d': '{d} d {h} h', 'drift.p': '10{n} s', 'drift.s': '{n} s', 'drift.days': '{n} days', 'drift.years': '{n} years', 'drift.my': '{n} million years', 'drift.gy': '{n} billion years',
   'hero.lede': 'I write software for exploring: maps of the universe, exoplanet data, and tools for people who build software. Right now I am falling into a black hole.',
   'hero.fall': 'Fall with me', 'hero.work': 'See the projects',
   'fall.h': 'The closer I get to the event horizon, the slower my clock runs.',
@@ -35,7 +35,6 @@ export default {
   'far.b.n': 'The Perseus Cluster', 'far.b.d': '240 million light-years away', 'far.b.s': 'This light set out when the first dinosaurs were appearing.',
   'far.c.n': 'Neptune', 'far.c.d': 'just over 4 light-hours away', 'far.c.s': 'To look at it is to look more than four hours back.',
   'far.d.n': 'The Moon', 'far.d.d': '1.3 light-seconds away', 'far.d.s': 'Nearly home. Still the past, though.',
-  'route.dice': 'Dice',
   'f1.n': "Laplace’s demon",
   'f1.a.h': "There is a demon that knows everything.", 'f1.a.p': "In 1814 Laplace imagined a mind that knew the position and motion of every particle in the universe. Nothing could surprise it.",
   'f1.b.h': "It knows where you will move next.", 'f1.b.p': "These golden threads follow three equations and no luck at all. Yet change the start by one part in a million and the future goes another way.",

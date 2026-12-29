@@ -52,16 +52,15 @@ html[lang=vi] #lang [lang=vi],html[lang=en] #lang [lang=en]{background:var(--ink
 #motion svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .i-play,.still .i-pause{display:none}.still .i-play{display:block}
 
-/* the route down the right edge */
-.route{position:fixed;right:22px;top:50%;height:min(46vh,380px);transform:translateY(-50%);z-index:5;width:2px;background:var(--line);transition:opacity .4s}
-.route span{position:absolute;right:14px;top:calc(var(--at)*25%);transform:translateY(-50%);white-space:nowrap;font-size:13px;opacity:0;transition:opacity .3s}
-.route span::after{content:"";position:absolute;right:-18px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--void);border:2px solid var(--ink)}
-.route span{visibility:visible;color:transparent;opacity:1}
-.route span.on{color:var(--ink)}
-.route .me{position:absolute;left:-5px;top:0;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--ink);box-shadow:0 0 14px 3px var(--ember);z-index:1;will-change:transform}
+/* two clocks that no longer agree */
 
 /* buttons */
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+#drift{position:fixed;right:22px;bottom:20px;z-index:5;display:grid;grid-template-columns:auto auto;column-gap:14px;align-items:baseline;padding:9px 14px 10px;border-radius:7px;background:rgba(6,5,11,.72);pointer-events:none;font-size:13px;line-height:1.5;transition:opacity .4s}
+#drift span{color:var(--soft)}
+#drift b{min-width:8.6em;text-align:right;white-space:nowrap;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;transform-origin:100% 50%}
+#drift b:last-child{color:var(--c);transition:color .6s}
+html:not(.js) #drift{display:none}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:10px 24px;border-radius:5px;background:var(--c);color:#140a08;font-weight:600;text-decoration:none;border:2px solid var(--c);transition:transform .25s var(--out),background .2s}
 .btn:hover{transform:translateY(-2px) scaleX(1.03)}
 .btn:active{transform:scaleX(1.12) scaleY(.92)}
@@ -173,11 +172,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .js:not(.still) .in-wait.in{opacity:1;transform:none}
 .still h1>span{animation:none!important}
 
-@media(max-width:1340px){.route span{color:transparent!important}}
 @media(max-width:900px){
   body{font-size:16px}
   .bar{gap:0 10px;flex-wrap:wrap;padding-block:8px}.bar nav{order:3;width:100%;justify-content:space-between;gap:10px}.bar nav a{font-size:14px;padding:8px 0}
-  .route{right:9px}.route .me{box-shadow:0 0 8px 2px var(--ember)}
   .hero .wrap{justify-content:flex-end;padding-bottom:34px}
   h1{font-size:clamp(44px,14.2vw,96px)}
   .lede{font-size:16px;margin-top:12px}
@@ -372,3 +369,5 @@ html{background:radial-gradient(circle at 70% 45%,#2a1020,#06050b 60%) fixed}
 .tale h2,.tale h3{font-size:clamp(24px,2.3vw,34px);font-stretch:112%;color:var(--ink)}
 .tale p{margin-top:10px;font-size:16px}
 @media(max-width:900px){.tale{padding:16px 18px 18px}.fate .pin{padding-bottom:24px}.cheat{margin-top:16px}#faces button{width:44px;height:44px}}
+
+@media(max-width:900px){#drift{right:10px;top:10px;bottom:auto;padding:6px 11px 7px;font-size:12px}#drift b{font-size:13px}.bar:not(.away)~#drift{opacity:0}}

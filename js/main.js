@@ -3,6 +3,7 @@ import { multiverse } from './multiverse.js';
 import { esi, web, atlas, techs } from './demos.js';
 import { life, axis } from './life.js';
 import { split, flock } from './tide.js';
+import { createDrift } from './drift.js';
 import { puppet, POSES } from './puppet.js';
 import { createMusic } from './music.js';
 import { createLast } from './last.js';
@@ -26,6 +27,7 @@ const still = () => root.classList.contains('still');
 
 /* ---------- words: Vietnamese lives in the page, English in en.js ---------- */
 const VI = {
+  'drift.earth': 'Trái Đất', 'drift.all': 'Vũ trụ', 'drift.y': '{y} năm {d} ngày', 'drift.d': '{d} ngày {h} giờ', 'drift.p': '10{n} giây', 'drift.s': '{n} giây', 'drift.days': '{n} ngày', 'drift.years': '{n} năm', 'drift.my': '{n} triệu năm', 'drift.gy': '{n} tỷ năm',
   'time.h': '{h} giờ', 'time.hm': '{h} giờ {m} phút', 'time.dh': '{d} ngày {h} giờ',
   'esi.x': '{x} lần Trái Đất',
   'atlas.say': '{n}: một năm dài {d} ngày Trái Đất, cách Mặt Trời {a} AU.', 'atlas.sayY': '{n}: một năm dài {y} năm Trái Đất, cách Mặt Trời {a} AU.',
@@ -247,7 +249,7 @@ function shot(y) {
 }
 
 /* ---------- the page's own response to where you are ---------- */
-const spans = $$('h1>span'), astro = $('#astro'), me = $('.route .me'), marks = $$('.route span');
+const spans = $$('h1>span'), astro = $('#astro'), drift = createDrift($('#drift'), { t: (k, v) => t(k, v), num: (v, d) => num(v, d) });
 const floats = $$('[data-depth]');
 const mine = $('#mine'), yours = $('#yours'), dil = $('#dil'), rs = $('#rs');
 let dilText = '', hand = 0, pose = { x: 0, y: 0, size: 1, turn: 0 };
@@ -377,13 +379,11 @@ function page(y, dt) {
     } else if (f.doll) f.doll.draw(clock, { col: [.5, .8, 1], side: [.3, .2, .5], dir: [1, -.2], pow: .8 }, .5);
     f.el.style.transform = `translate3d(${(side + fx).toFixed(1)}px,${((still() ? 0 : mid * f.depth + sway) + fy).toFixed(1)}px,0) scale(${size.toFixed(3)}) rotate(${(still() ? f.lean : f.lean + mid * f.spin + roll).toFixed(2)}deg)`;
   }
-  // which leg of the journey, and how far along it
+  // which leg of the journey
   const legs = [0, at.work - vh * .5, at.stack - vh * .5, at.dice - vh * .3, at.bang, at.end];
   let leg = 0;
   while (leg < 4 && y >= legs[leg + 1]) leg++;
-  const along = leg === 4 ? 4 : leg + clamp((y - legs[leg]) / (legs[leg + 1] - legs[leg]));
-  me.style.transform = `translate3d(0,${(along / 4 * routeH).toFixed(1)}px,0)`;
-  if (marks.leg !== leg) { marks.leg = leg; marks.forEach((m, i) => m.classList.toggle('on', i === leg)); document.body.dataset.c = ['hole', 'worm', 'star', 'dice', 'bang'][leg]; }
+  const name = ['hole', 'worm', 'star', 'dice', 'bang'][leg]; if (document.body.dataset.c !== name) document.body.dataset.c = name;
 }
 floats.forEach((el, i) => { floats[i] = { el, depth: +el.dataset.depth, spin: +(el.dataset.spin || .012), lean: +(el.dataset.lean || 0), seed: i * 1.9, junk: el.classList.contains('junk'), brace: el.classList.contains('brace'), home: 0, homeX: 0, near: false, doll: null }; });
 const nearby = new IntersectionObserver((es) => es.forEach((e) => { const f = floats.find((v) => v.el === e.target); f.near = e.isIntersecting; dirty = true; }), { rootMargin: '60% 0px' });
@@ -463,9 +463,9 @@ const GOD = $$('.god'), dimsAt = $('#dims'), mergePin = $('.merge .pin'), chirp 
   for (let i = 0; i <= 1400; i++) { const x = i / 1400, u = x / .9, left = Math.max(1 - u, .0012), a = u < 1 ? 9 * Math.pow(left, -.25) : 50 * Math.exp(-(u - 1) * 62), ph = u < 1 ? -150 * Math.pow(left, .625) : (u - 1) * 900; d += `${i ? 'L' : 'M'}${(x * 600).toFixed(1)} ${(60 - Math.min(a, 52) * Math.cos(ph)).toFixed(1)}`; }
   chirp.setAttribute('d', d);
 }
-let astroW = 1, routeH = 1;
+let astroW = 1;
 function homes() {
-  astroW = astro.offsetWidth; routeH = me.parentElement.clientHeight;
+  astroW = astro.offsetWidth;
   floats.forEach((f) => { f.el.style.transform = 'none'; const b = f.el.getBoundingClientRect(); f.home = b.top + scrollY + b.height / 2; f.homeX = b.left + b.width / 2; });
   Object.values(flocks).forEach((g) => g.measure());
   [hWork, hMid, hStack].forEach((e) => tops.set(e, topOf(e)));
@@ -567,6 +567,7 @@ function tick(now) {
   if (since > 2 && clock > nextCount) { nextCount = clock + .1; grow.textContent = t('grow.say', { n: num(Math.round(since * 21.47) * 100) }); }
   page(y, dt);
   const S = now3;
+  drift.draw(Math.min(gap, 1000) / 1000, clock, { hole: holeP(), worm: S.in[1], star: S.in[2] * (S.in[3] ? 0 : 1), dice: S.dice && !die.done, inside: S.pov || 0, god: S.in[3], tell: tellP(y), meet: godP(y), era: eraP(y), bang: S.b, strain: S.pair && !still() ? S.pair.h * Math.cos(2 * orbit) : 0, calm: still() });
   if (!still()) {
     // space rings by itself every so often
     if (clock > nextWave) { nextWave = clock + 7 + Math.random() * 5; const c = document.body.dataset.c; const s = c === 'hole' ? holePx() : c === 'star' && S.star ? px(S.star) : c === 'bang' && S.bang ? px(S.bang) : { x: vw * Math.random(), y: vh * Math.random() }; ripple(s.x, s.y); }
