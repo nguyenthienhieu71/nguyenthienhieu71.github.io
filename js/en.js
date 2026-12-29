@@ -102,6 +102,6 @@ export default {
   'mv.maple': "Hiếu, the woodland universe", 'mv.mapleText': "Falling slowly. I have all autumn.",
   'mv.stars': "Hiếu, the constellation universe", 'mv.starsText': "You are seeing me as I was, years ago.",
   'mv.hyper': "Hiếu, the four-dimensional universe", 'mv.hyperText': "I just turned half way round through the fourth dimension. My right hand is now my left.",
-  'mv.free': "Hiếu, the superpowered universe", 'mv.freeText': "A deep breath of vacuum. I am not falling. I am flying.",
+  'mv.free': "Hiếu, the awakened universe", 'mv.freeText': "A deep breath of vacuum. I am not falling. I am flying.",
   'mv.all': 'The Council of Hiếu is complete', 'mv.allText': 'Fourteen universes, one black hole, and only one of us can fly.',
 };

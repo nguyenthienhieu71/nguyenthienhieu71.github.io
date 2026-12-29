@@ -83,7 +83,7 @@ const VI = {
   'mv.maple': "Hiếu, vũ trụ cây cối", 'mv.mapleText': "Rơi chậm lắm. Mình có cả mùa thu.",
   'mv.stars': "Hiếu, vũ trụ chòm sao", 'mv.starsText': "Bạn đang nhìn mình của nhiều năm trước.",
   'mv.hyper': "Hiếu, vũ trụ bốn chiều", 'mv.hyperText': "Mình vừa xoay nửa vòng qua chiều thứ tư. Tay phải thành tay trái rồi.",
-  'mv.free': "Hiếu, vũ trụ siêu năng lực", 'mv.freeText': "Hít một hơi chân không. Mình đâu có rơi, mình đang bay.",
+  'mv.free': "Hiếu, vũ trụ thức tỉnh", 'mv.freeText': "Hít một hơi chân không. Mình đâu có rơi, mình đang bay.",
   'mv.all': 'Hội đồng Hiếu đã đủ người', 'mv.allText': 'Mười bốn vũ trụ, một hố đen, và chỉ một người biết bay.',
 };
 $$('[data-t]').forEach((e) => { VI[e.dataset.t] = e.textContent; });
