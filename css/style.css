@@ -144,13 +144,29 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .trio p{margin-top:12px;font-size:16px}
 .trio .links{margin-top:auto;padding-top:18px}
 
+/* seven doors that lead somewhere */
+.gate{cursor:pointer;overflow:hidden}
+.links .enter{margin-right:22px;color:var(--c)}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-bottom:15vh}
+.gates>*{background:var(--glass);border-radius:10px;overflow:hidden}
+.gates>.far{border-bottom:0}
+.gates article{display:flex;flex-direction:column;padding-bottom:clamp(18px,2vw,28px)}
+.gates .gate{min-height:0;aspect-ratio:1.08;background:none}
+.gates :is(h3,h3~p){margin-inline:clamp(20px,2.1vw,32px)}
+.gates h3{font-size:clamp(23px,1.9vw,29px);font-stretch:112%;margin-top:4px}
+.gates h3+p{margin-top:10px;font-size:16px}
+.gates .links{margin-top:auto;padding-top:14px}
+@media(max-width:1100px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.gates{grid-template-columns:minmax(0,1fr)}}
+
 /* 3. neutron star */
 .stack{min-height:210vh;padding-block:55vh 60vh}
 .stack .wrap{position:relative}
 .stack-copy{max-width:570px;text-shadow:0 0 22px var(--void),0 0 8px var(--void)}
 .stack-copy>p{margin-top:16px}
 #techs{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;text-shadow:none}
-#used{min-height:5em;font-size:18px}
+#used{min-height:6.4em;font-size:18px}
+@media(max-width:640px){#used{min-height:9.8em}}
 .brace{position:absolute;left:52%;top:22vh;width:min(27vw,330px)}
 
 /* 4. big bang */

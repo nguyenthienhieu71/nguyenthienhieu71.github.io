@@ -3,7 +3,7 @@ const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 // a canvas that only draws while someone can see it
-function surface(box, still, paint) {
+export function surface(box, still, paint) {
   const c = box.querySelector('canvas'), g = c.getContext('2d');
   let w = 0, h = 0, on = false, id = 0, last = 0, t = 0;
   const frame = (now) => {
@@ -11,7 +11,7 @@ function surface(box, still, paint) {
     const dt = clamp((now - last) / 1000, 0, .05);
     last = now;
     if (!still()) t += dt;
-    if (w) { g.setTransform(c.width / w, 0, 0, c.width / w, 0, 0); g.clearRect(0, 0, w, h); paint(g, w, h, t, dt); if (on) box.classList.add('here'); }
+    if (w) { g.setTransform(c.width / w, 0, 0, c.width / w, 0, 0); g.clearRect(0, 0, w, h); const drawn = paint(g, w, h, t, dt) !== false; if (on && drawn) box.classList.add('here'); }
     if (on && !still()) id = requestAnimationFrame(frame);
   };
   const wake = () => { if (!id) id = requestAnimationFrame(frame); };
@@ -205,20 +205,24 @@ export function atlas(box, { t, num, still }) {
 }
 
 /* ---------- tools, and where each has been used ---------- */
+const GATES = ['@sw.h', '@horizon.h', '@pull.h', '@light.h', '@galaxies.h', '@tonight.h', '@music.h'];   // titles that change with the language
 const USED = {
-  TypeScript: ['Cosmic Web Explorer', 'Cosmos Atlas', 'RepoGuide', 'GameForge', 'DevDesk'],
+  TypeScript: [...GATES, 'Cosmic Web Explorer', 'Cosmos Atlas', 'RepoGuide', 'GameForge', 'DevDesk'],
+  WebGL2: ['@horizon.h', '@light.h', '@galaxies.h'],
+  'Three.js': ['@sw.h', 'Cosmic Web Explorer'],
+  'Web Audio': ['@sw.h', '@horizon.h', '@pull.h', '@music.h'],
   React: ['Cosmic Web Explorer', 'Cosmos Atlas', 'RepoGuide', 'GameForge', 'DevDesk'],
-  'Three.js': ['Cosmic Web Explorer'],
-  Vite: ['Cosmic Web Explorer', 'Cosmos Atlas', 'RepoGuide', 'GameForge', 'DevDesk'],
+  Vite: [...GATES, 'Cosmic Web Explorer', 'Cosmos Atlas', 'RepoGuide', 'GameForge', 'DevDesk'],
+  Vitest: [...GATES, 'Cosmic Web Explorer', 'Cosmos Atlas', 'RepoGuide', 'GameForge'],
   'Node.js': ['RepoGuide', 'DevDesk'],
   Express: ['RepoGuide', 'DevDesk'],
   SQLite: ['DevDesk'],
   Zod: ['DevDesk'],
-  Python: ['*'],
-  pandas: ['*'],
-  matplotlib: ['*'],
+  Python: ['@tech.exo'],
+  pandas: ['@tech.exo'],
+  matplotlib: ['@tech.exo'],
   Playwright: ['GameForge', 'DevDesk'],
-  'GitHub Actions': ['Cosmic Web Explorer', 'Cosmos Atlas'],
+  'GitHub Actions': [...GATES, 'Cosmic Web Explorer', 'Cosmos Atlas'],
 };
 export function techs(box, said, { t, still }) {
   let chosen = 'TypeScript', auto = true, on = false;
@@ -231,7 +235,7 @@ export function techs(box, said, { t, still }) {
   });
   function words() {
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === chosen)));
-    const list = USED[chosen].map((p) => (p === '*' ? t('tech.exo') : p));
+    const list = USED[chosen].map((p) => (p[0] === '@' ? t(p.slice(1)) : p));
     said.textContent = t('tech.used', { t: chosen, list: new Intl.ListFormat(document.documentElement.lang, { type: 'conjunction' }).format(list) });
   }
   // shows itself round until someone chooses; never while the keyboard is in it

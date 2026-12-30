@@ -1,6 +1,7 @@
 import { createSpace } from './space.js';
 import { multiverse } from './multiverse.js';
 import { esi, web, atlas, techs } from './demos.js';
+import { gate } from './gates.js';
 import { life, axis } from './life.js';
 import { split, flock } from './tide.js';
 import { createDrift } from './drift.js';
@@ -492,7 +493,7 @@ const flocks = {
   dawn: flock(() => [...letters('#h-bang'), ...wordsIn('.dawn>div>p[data-t]'), ...$$('.dawn .btn')], { root: () => inBang, swirl: .9, spread: .7 }),
 };
 const SPLIT = [['#h-fall', 1], ['.fall-copy>p', 0], ['.lede', 0], ['#h-work', 1], ['.mid', 1], ['#h-dice', 1], ['#h-stack', 1], ['.hush', 1], ['#h-bang', 1], ['.dawn>div>p[data-t]', 0]];
-const cards = [...$$('.feat'), $('.trio')].map((el) => ({ el, top: 0, h: 0, was: '' }));
+const cards = [...$$('.feat,.gates>article'), $('.trio')].map((el) => ({ el, late: el.matches('.gates>article') ? ([...el.parentNode.children].indexOf(el) - 1) % 3 : 0, top: 0, h: 0, was: '' }));
 function gather(y) {
   const calm = still(), h = holePx(), mid = [vw / 2, vh / 2];
   if (y < at.fall) flocks.hero.set(calm ? 0 : clamp((y - vh * .05) / (vh * 1.15)), h.x, h.y, 0, 0, clock, calm);
@@ -518,7 +519,7 @@ function gather(y) {
     const top = c.top - y, bottom = top + c.h;
     if (top > vh * 1.6 || bottom < -vh * .8) continue;
     // up out of the throat, flat while you read, then past you
-    const e = calm ? 0 : 1 - smooth((vh * 1.05 - top) / (vh * .55)), x = calm ? 0 : clamp((vh * .34 - bottom) / (vh * .40));
+    const e = calm ? 0 : 1 - smooth((vh * (1.05 - (small() ? 0 : c.late * .07)) - top) / (vh * .55)), x = calm ? 0 : clamp((vh * .34 - bottom) / (vh * .40));
     const css = e < .002 && x < .002 ? '' : `perspective(1300px) translate3d(0,${(e * (vh * .5 - top) * .5).toFixed(1)}px,0) rotateX(${(e * 46 - x * 34).toFixed(2)}deg) rotateZ(${(e * -5).toFixed(2)}deg) scale(${(1 - e * .72 + x * .3).toFixed(3)})`;
     if (css !== c.was) { c.was = css; c.el.style.transform = css; c.el.style.opacity = css ? clamp((1 - e * 1.05) * (1 - x * 1.1)).toFixed(3) : ''; }
   }
@@ -674,8 +675,11 @@ document.addEventListener('visibilitychange', () => music.hold(document.hidden))
 /* ---------- demos ---------- */
 const kit = { t, num, still };
 const demos = { esi: esi($('#esi'), kit), web: web($('#web'), kit), atlas: atlas($('#atlas'), kit), techs: techs($('#techs'), $('#used'), kit) };
+$$('.gate').forEach((e) => { demos[e.id] = gate(e, kit); });
+// they read the same choice of language, so whoever steps through keeps theirs
+$$('.gate,.enter').forEach((e) => e.addEventListener('click', () => store.set('lang', root.lang)));
 const live = new IntersectionObserver((es) => es.forEach((e) => demos[e.target.id].live(e.isIntersecting)), { threshold: .05 });
-['esi', 'web', 'atlas'].forEach((id) => live.observe($(`#${id}`)));
+$$('.stage').forEach((e) => live.observe(e));
 
 const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
 $$('.lead p,.stack-copy>p,#techs').forEach((e) => { e.classList.add('in-wait'); seen.observe(e); });
