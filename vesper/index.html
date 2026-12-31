@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a111b">
+<link rel="icon" href="mark.png" type="image/png">
+<title>VESPER — Beyond the Blue</title>
+
+<style>
+html, body { width: 100%; height: 100%; margin: 0; background: #0a111b; color: #edf4f4; overflow: hidden; }
+body { font: 16px/1.55 system-ui, sans-serif; }
+#canvas { display: block; outline: 0; touch-action: none; }
+#status { position: absolute; inset: 0; display: grid; place-content: center; padding: 1rem; text-align: center; }
+h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 4rem); font-weight: 650; letter-spacing: .24em; }
+p { margin: 0 0 1.2rem; color: #b4c9cc; }
+progress { width: min(24rem, 70vw); height: .38rem; accent-color: #8be4ed; margin: auto; }
+#status-notice { max-width: 34rem; white-space: pre-line; margin: 1rem auto 0; }
+noscript { z-index: 2; position: absolute; inset: 1rem; }
+</style>
+</head>
+<body>
+<canvas id="canvas" aria-label="VESPER — Beyond the Blue"></canvas>
+<noscript>Enable JavaScript to play VESPER. / Hãy bật JavaScript để chơi VESPER.</noscript>
+<div id="status" role="status">
+  <h1>VESPER</h1>
+  <p id="status-label">Loading mission / Đang tải nhiệm vụ</p>
+  <progress id="status-progress" aria-labelledby="status-label"></progress>
+  <div id="status-notice"></div>
+</div>
+<script src="index.js"></script>
+<script>
+const godotConfig = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6245428,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const engine = new Engine(godotConfig);
+const progress = document.getElementById("status-progress");
+const notice = document.getElementById("status-notice");
+const statusLabel = document.getElementById("status-label");
+const missing = Engine.getMissingFeatures({ threads: false });
+function fail(error) {
+  progress.hidden = true;
+  statusLabel.textContent = "Unable to start / Không thể khởi động";
+  notice.textContent = String(error);
+}
+if (missing.length) {
+  fail(missing.join("\n"));
+} else {
+  engine.startGame({
+    canvas: document.getElementById("canvas"),
+    onProgress(current, total) {
+      if (total > 0) {
+        progress.max = total;
+        progress.value = current;
+      }
+    },
+  }).then(() => document.getElementById("status").remove(), fail);
+}
+</script>
+</body>
+</html>
+
