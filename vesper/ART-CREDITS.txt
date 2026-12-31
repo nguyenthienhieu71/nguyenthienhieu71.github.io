@@ -1,0 +1,13 @@
+VESPER — Beyond the Blue
+Visual assets and credits
+
+Earth day map (2k_earth_daymap.jpg) and Earth clouds (2k_earth_clouds.jpg)
+by Solar System Scope.
+Source: https://www.solarsystemscope.com/textures/
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+The source images are sampled on separate spheres with project-authored lighting,
+a cloud opacity shader, and a tinted atmosphere. The Web build re-encodes the maps.
+
+The TRAPPIST-1 landscapes, terrain color and normal maps, 3D models, lighting,
+star field and other shaders are project-authored fictional visualizations.
