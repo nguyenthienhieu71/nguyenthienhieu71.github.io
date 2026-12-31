@@ -11,3 +11,15 @@ a cloud opacity shader, and a tinted atmosphere. The Web build re-encodes the ma
 
 The TRAPPIST-1 landscapes, terrain color and normal maps, 3D models, lighting,
 star field and other shaders are project-authored fictional visualizations.
+
+Synthetic dialogue
+Piper Voices catalog: https://huggingface.co/rhasspy/piper-voices
+Vietnamese: vais1000 (medium). VAIS-1000 Vietnamese Speech Synthesis Corpus,
+Vietnam Artificial Intelligence System (VAIS), CC BY 4.0.
+https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
+https://creativecommons.org/licenses/by/4.0/
+English: ljspeech (medium), LJ Speech Dataset (public domain), and joe
+(medium), Open Home Foundation voice datasets (CC0).
+https://keithito.com/LJ-Speech-Dataset/
+https://github.com/OHF-Voice/voice-datasets
+VESPER synthesized original dialogue and adjusted pronunciation, pauses and levels.
